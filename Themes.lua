@@ -6,7 +6,7 @@
 local addonName, GVS = ...
 
 GVS.styles = {
-	{"default", "Default"},
+	{"default", "Blizzard (Default)"},
 	{"ellesmere", "EllesmereUI"},
 	{"elvui", "ElvUI"},
 	{"gw2", "GW2 UI"},
