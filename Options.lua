@@ -199,17 +199,23 @@ function GVS.RegisterOptions(onChange)
 
 	Settings.RegisterInitializer(category, CreateSettingsListSectionHeaderInitializer("Appearance"))
 
-	if GVS.HasMasque() then
-		local masque = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_masque",
-			"masque", GVS.db, Settings.VarType.Boolean, "Use Masque", GVS.defaults.masque)
-		masque:SetValueChangedCallback(function()
-			Changed()
-			GVS.SkinVendorButtons()
-		end)
-		Settings.CreateCheckbox(category, masque,
-			"Skins the item icons and the vendor's buttons with Masque. The skin is chosen in "
-				.. "Masque's own options.")
-	end
+	-- Without Masque the checkbox is there but grayed out and unchecked, on a value of its own
+	-- so that the player's choice is kept for when Masque is back
+	local has = GVS.HasMasque()
+	local masque = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_masque",
+		"masque", has and GVS.db or {masque = false}, Settings.VarType.Boolean, "Use Masque",
+		has and GVS.defaults.masque)
+	masque:SetValueChangedCallback(function()
+		Changed()
+		GVS.SkinVendorButtons()
+	end)
+	local checkbox = Settings.CreateCheckbox(category, masque, has
+		and "Skins the item icons and the vendor's buttons with Masque. The skin is chosen in "
+			.. "Masque's own options."
+		or "Masque is not installed or not enabled, so this can't be turned on.\n\nMasque is "
+			.. "an addon that changes how buttons and icons look, so that the skin you pick "
+			.. "there is used by all of your addons. Install and enable it to use this option.")
+	if not has then checkbox:AddModifyPredicate(function() return false end) end
 
 	local border = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_qualityBorder",
 		"qualityBorder", GVS.db, Settings.VarType.Boolean, "Quality Borders",
