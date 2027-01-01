@@ -391,14 +391,7 @@ local function CreateBox()
 	box.more = CreateArrow(inset, "NextPage", function() Step(1) end)
 	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
 
-	box.stack = CreateQuietButton(inset, "Stack", 80, function(_, button)
-		if IsShiftKeyDown() then
-			SetQuantity(box.quantity + (button == "RightButton" and -box.maxStack or box.maxStack))
-		elseif button == "LeftButton" then
-			SetQuantity(box.maxStack)
-		end
-	end)
-	box.stack:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	box.stack = CreateQuietButton(inset, "Stack", 80, function() SetQuantity(box.maxStack) end)
 	box.stack:SetPoint("RIGHT", inset, "TOP", -22, -118)
 
 	box.max = CreateQuietButton(inset, "Maximum", 80, function() SetQuantity(Limit()) end)
