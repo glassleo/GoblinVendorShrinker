@@ -195,7 +195,7 @@ end
 -- What the Stack button adds: enough to top off a stack in the bags, or a whole one
 local function StackStep()
 	local rest = box.room < math.huge and (box.room - box.quantity) % box.maxStack or 0
-	return rest > 0 and rest or box.maxStack, rest
+	return rest > 0 and rest or box.maxStack
 end
 
 local function Buy()
@@ -232,15 +232,11 @@ end
 local function ShowStackHelp(button)
 	if not box.maxStack then return end
 
-	local step, rest = StackStep()
+	local step = StackStep()
 	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
 	GameTooltip:AddDoubleLine("Click to set", Number(box.maxStack))
 	GameTooltip:AddDoubleLine("Shift-Click to add", Number(step))
 	GameTooltip:AddDoubleLine("Shift-Right Click to remove", Number(step))
-	GameTooltip:AddDoubleLine("Stack size", Number(box.maxStack), 1, 1, 1, 1, 1, 1)
-	if rest > 0 then
-		GameTooltip:AddDoubleLine("Fills up a stack", Number(rest), 1, 1, 1, 1, 1, 1)
-	end
 	GameTooltip:Show()
 end
 
