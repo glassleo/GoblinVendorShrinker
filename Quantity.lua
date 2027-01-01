@@ -154,8 +154,14 @@ local function SetQuantity(quantity, keepText)
 	box.less:SetEnabled(box.quantity > 1)
 	box.more:SetEnabled(box.quantity < most)
 	box.max:SetEnabled(most > 0)
-	box.stack:SetEnabled(box.maxStack ~= nil and box.maxStack > 1 and most > 0)
+	local stackable = box.maxStack ~= nil and box.maxStack > 1
+	box.stack:SetEnabled(stackable and most > 0)
 	box.buy:SetEnabled(box.quantity > 0)
+
+	-- The buttons say what they will do
+	box.stack:SetText(stackable and "Stack (" .. GVS.Number(box.maxStack) .. ")" or "Stack")
+	box.max:SetText("Max (" .. GVS.Number(most) .. ")")
+	box.buy:SetText(box.quantity > 0 and "Buy " .. GVS.Number(box.quantity) or "Buy")
 	ShowTotal()
 end
 
