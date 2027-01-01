@@ -107,6 +107,16 @@ function GVS.CreateBuybackList()
 end
 
 
+--[[ The game's own buyback button does nothing while there is nothing to buy back ]]
+
+function GVS.UpdateBuybackButton()
+	local button = MerchantBuyBackItemItemButton
+	if not button then return end
+
+	button:SetEnabled(GetNumBuybackItems() > 0) -- no click and no highlight
+end
+
+
 --[[ The border on the game's own buyback button, on the vendor tab ]]
 
 local hidden = false -- whether it is us that took it away

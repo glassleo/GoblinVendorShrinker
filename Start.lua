@@ -9,6 +9,7 @@ local function Start()
 	GVS.SkinVendorButtons()
 	-- The game shows the border again with every update
 	hooksecurefunc("MerchantFrame_UpdateMerchantInfo", GVS.UpdateBuybackBorder)
+	hooksecurefunc("MerchantFrame_UpdateMerchantInfo", GVS.UpdateBuybackButton)
 
 	list = GVS.CreateList()
 	GVS.CreateBuybackList()

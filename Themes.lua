@@ -162,6 +162,7 @@ local function PaintSold()
 
 	sold.icon:SetTexture(texture)
 	sold.icon:SetShown(texture ~= nil)
+	sold.undo:SetDesaturated(not texture)
 	sold.undo:ClearAllPoints()
 	if texture then
 		sold.undo:SetSize(16, 16)

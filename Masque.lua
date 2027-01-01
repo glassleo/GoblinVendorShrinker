@@ -108,9 +108,12 @@ local function CreateCopy(button)
 	copy.icon = copy:CreateTexture(nil, "BORDER")
 	copy.icon:SetAllPoints()
 
-	button:HookScript("OnEnter", function() copy:LockHighlight() end)
+	-- A button that is off (nothing to buy back) does not light up or go down
+	button:HookScript("OnEnter", function() if button:IsEnabled() then copy:LockHighlight() end end)
 	button:HookScript("OnLeave", function() copy:UnlockHighlight() end)
-	button:HookScript("OnMouseDown", function() copy:SetButtonState("PUSHED") end)
+	button:HookScript("OnMouseDown", function()
+		if button:IsEnabled() then copy:SetButtonState("PUSHED") end
+	end)
 	button:HookScript("OnMouseUp", function() copy:SetButtonState("NORMAL") end)
 	return copy
 end
@@ -173,6 +176,11 @@ local function ShowSold(copy)
 		copy.IconBorder:SetVertexColor(r, g, b)
 	end
 
+	copy.arrow:SetDesaturated(not texture)
+	if not texture then -- the last thing may just have been bought back under the mouse
+		copy:UnlockHighlight()
+		copy:SetButtonState("NORMAL")
+	end
 	copy.arrow:ClearAllPoints()
 	if texture then
 		copy.arrow:SetSize(14, 14)
