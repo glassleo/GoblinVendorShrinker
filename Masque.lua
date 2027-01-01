@@ -164,10 +164,14 @@ local function ShowSold(copy)
 	copy.icon:SetShown(texture ~= nil)
 	copy.Count:SetText((quantity or 0) > 1 and quantity or "")
 
+	-- Common items have an outline too, as on the game's own button
 	local link = texture and GetBuybackItemLink(index)
 	local quality = link and select(3, C_Item.GetItemInfo(link))
-	copy.IconBorder:SetShown((quality or 0) > 1)
-	if quality then copy.IconBorder:SetVertexColor(C_Item.GetItemQualityColor(quality)) end
+	copy.IconBorder:SetShown((quality or 0) >= 1)
+	if quality then
+		local r, g, b = C_Item.GetItemQualityColor(quality)
+		copy.IconBorder:SetVertexColor(r, g, b)
+	end
 
 	copy.arrow:ClearAllPoints()
 	if texture then
