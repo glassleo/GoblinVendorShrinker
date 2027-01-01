@@ -96,7 +96,7 @@ local function IsLarge(quantity, maxStack, money, hasCosts)
 	if not db.confirm then return false end
 
 	return (db.confirmStack and maxStack ~= nil and quantity > maxStack)
-		or (db.confirmCount > 0 and quantity > db.confirmCount)
+		or (db.confirmItems and quantity > db.confirmCount)
 		or (db.confirmPrice and money > db.confirmMoney)
 		or (db.confirmCurrency and hasCosts)
 		or false

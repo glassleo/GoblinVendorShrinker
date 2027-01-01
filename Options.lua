@@ -95,31 +95,40 @@ local function AddPreview(category)
 	return Update
 end
 
-local GOLD = 10000 -- copper
-
--- "Price Over": whether to ask, and from how much gold
-local function AddPriceLimit(category, register)
-	local enabled = register("confirmPrice", "Price Over", Settings.VarType.Boolean)
-	local amount = register("confirmMoney", "Price Over Amount", Settings.VarType.Number)
-	local element = Settings.CreateElementInitializer("GoblinVendorShrinkerMoneyTemplate", {
-		name = "Price Over",
-		tooltip = "Asks for confirmation when the price is higher than this amount of gold.",
-	})
+-- A limit with a checkbox and a field for its value: {name, tooltip, enabled, value}, where
+-- the last two are setting keys. `scale` is what is saved for each 1 typed, and `unit` is
+-- written after the field.
+local function AddLimit(category, register, limit)
+	local enabled = register(limit.enabled, limit.name, Settings.VarType.Boolean)
+	local value = register(limit.value, limit.name .. " Amount", Settings.VarType.Number)
+	local element = Settings.CreateElementInitializer("GoblinVendorShrinkerLimitTemplate",
+		{name = limit.name, tooltip = limit.tooltip})
+	local scale = limit.scale or 1
 	local row
 
 	local function Show()
-		local on = GVS.db.confirmPrice
+		local on = GVS.db[limit.enabled]
+		local shade = on and 1 or 0.5
 		row.check:SetChecked(on)
 		row.input:SetEnabled(on)
-		row.input:SetTextColor(on and 1 or 0.5, on and 1 or 0.5, on and 1 or 0.5)
-		row.input:SetText(tostring(math.floor(GVS.db.confirmMoney / GOLD)))
+		row.input:SetTextColor(shade, shade, shade)
+		row.input:SetText(tostring(math.floor(GVS.db[limit.value] / scale)))
+		row.unit:SetText(limit.unit or "")
 	end
+
+	-- What the row does for the limit it currently shows. The settings list hands the same
+	-- frames to different rows.
+	local actions = {
+		check = function(on) enabled:SetValue(on) end,
+		type = function(number) value:SetValue(number * scale) end,
+		show = Show,
+	}
 
 	local function Build(frame)
 		frame.check = CreateFrame("CheckButton", nil, frame, "SettingsCheckboxTemplate")
 		frame.check:SetPoint("LEFT", frame, "CENTER", -80, 0)
 		frame.check:SetScript("OnClick", function(self)
-			enabled:SetValue(self:GetChecked() and true or false)
+			frame.actions.check(self:GetChecked() and true or false)
 		end)
 
 		local input = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
@@ -129,24 +138,24 @@ local function AddPriceLimit(category, register)
 		input:SetNumeric(true)
 		input:SetMaxLetters(8)
 		input:SetScript("OnTextChanged", function(self, userInput)
-			local gold = userInput and tonumber(self:GetText())
-			if gold then amount:SetValue(gold * GOLD) end
+			local number = userInput and tonumber(self:GetText())
+			if number then frame.actions.type(number) end
 		end)
 		input:SetScript("OnEnterPressed", input.ClearFocus)
 		input:SetScript("OnEscapePressed", input.ClearFocus)
-		-- A field left empty goes back to the last amount
-		input:SetScript("OnEditFocusLost", Show)
+		-- A field left empty goes back to the last value
+		input:SetScript("OnEditFocusLost", function() frame.actions.show() end)
 		frame.input = input
 
-		local unit = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-		unit:SetPoint("LEFT", input, "RIGHT", 6, 0)
-		unit:SetText("Gold")
+		frame.unit = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		frame.unit:SetPoint("LEFT", input, "RIGHT", 6, 0)
 	end
 
 	function element:InitFrame(frame)
 		frame:Init(self) -- the label and tooltip, as on the game's own rows
 		row = frame
 		if not frame.check then Build(frame) end
+		frame.actions = actions
 		Show()
 	end
 
@@ -154,10 +163,10 @@ local function AddPriceLimit(category, register)
 
 	-- The Defaults button changes the settings without going through the row
 	local function Changed()
-		if row and not row.input:HasFocus() then Show() end
+		if row and row.actions == actions and not row.input:HasFocus() then Show() end
 	end
 	enabled:SetValueChangedCallback(Changed)
-	amount:SetValueChangedCallback(Changed)
+	value:SetValueChangedCallback(Changed)
 end
 
 function GVS.RegisterOptions(onChange)
@@ -225,16 +234,6 @@ function GVS.RegisterOptions(onChange)
 			Register(key, label, Settings.VarType.Boolean), tooltip)
 	end
 
-	local function Limit(key, label, tooltip, values, format)
-		local setting = Register(key, label, Settings.VarType.Number)
-		Settings.CreateDropdown(category, setting, function()
-			local container = Settings.CreateControlTextContainer()
-			container:Add(0, "Never")
-			for _, value in ipairs(values) do container:Add(value, format(value)) end
-			return container:GetData()
-		end, tooltip)
-	end
-
 	Settings.RegisterInitializer(category,
 		CreateSettingsListSectionHeaderInitializer("Large Purchases"))
 
@@ -242,11 +241,17 @@ function GVS.RegisterOptions(onChange)
 		"Asks for confirmation before the quantity window makes a large purchase, as set below.")
 	Checkbox("confirmStack", "More Than One Stack",
 		"Asks for confirmation when buying more than a full stack.")
-	Limit("confirmCount", "More Items Than",
-		"Asks for confirmation when buying more than this many items.",
-		{20, 50, 100, 200, 500, 1000, 5000},
-		function(count) return GVS.Number(count) end)
-	AddPriceLimit(category, Register)
+	AddLimit(category, Register, {
+		name = "More Items Than",
+		tooltip = "Asks for confirmation when buying more than this many items.",
+		enabled = "confirmItems", value = "confirmCount",
+	})
+	AddLimit(category, Register, {
+		name = "Price Over",
+		tooltip = "Asks for confirmation when the price is higher than this amount of gold.",
+		enabled = "confirmPrice", value = "confirmMoney",
+		scale = 10000, unit = "Gold", -- saved in copper
+	})
 	Checkbox("confirmCurrency", "Other Currencies",
 		"Asks for confirmation when the price includes currencies other than gold, or items.")
 	Settings.RegisterAddOnCategory(category)
