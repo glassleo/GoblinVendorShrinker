@@ -102,37 +102,26 @@ local function Paint(button)
 	button.Icon:SetVertexColor(r, g, b)
 end
 
-local function OpenMenu(button, onChange)
-	local function Pick(mode)
-		if mode == GVS.SortMode() then return end
-		SetSortMode(mode)
-		Paint(button)
-		onChange()
-	end
+local function Pick(button, mode, onChange)
+	if mode == GVS.SortMode() then return end
+	SetSortMode(mode)
+	Paint(button)
+	onChange()
+end
 
-	local theirs = Ellesmere()
-	if theirs and theirs.ShowContextMenu then
-		if theirs.HideWidgetTooltip then theirs.HideWidgetTooltip() end
-		local choices = {}
-		for number, choice in ipairs(CHOICES) do
-			choices[number] = {
-				text = Localized(choice[2]),
-				noLoc = true,
-				isActive = choice[1] == GVS.SortMode(),
-				onClick = function() Pick(choice[1]) end,
-			}
-		end
-		theirs.ShowContextMenu(button, choices, {below = true, fontKey = "blizzardSkin"})
-		return
+-- EllesmereUI's menu closes again when it is asked for while open
+local function OpenEllesmereMenu(button, onChange)
+	if EllesmereUI.HideWidgetTooltip then EllesmereUI.HideWidgetTooltip() end
+	local choices = {}
+	for number, choice in ipairs(CHOICES) do
+		choices[number] = {
+			text = Localized(choice[2]),
+			noLoc = true,
+			isActive = choice[1] == GVS.SortMode(),
+			onClick = function() Pick(button, choice[1], onChange) end,
+		}
 	end
-
-	-- The game's menu
-	MenuUtil.CreateContextMenu(button, function(_, root)
-		for _, choice in ipairs(CHOICES) do
-			root:CreateRadio(choice[2], function() return GVS.SortMode() == choice[1] end,
-				function() Pick(choice[1]) end)
-		end
-	end)
+	EllesmereUI.ShowContextMenu(button, choices, {below = true, fontKey = "blizzardSkin"})
 end
 
 local function OnEnter(button)
@@ -155,7 +144,9 @@ end
 function GVS.CreateSortButton(parent, onChange)
 	-- In the game's look it is a bare gear, like the settings button in the spellbook
 	local theirs = Ellesmere()
-	local button = CreateFrame("Button", nil, parent, theirs and "UIPanelButtonTemplate" or nil)
+	-- The game's menu needs its own kind of button, which closes it again on a second click
+	local button = CreateFrame(theirs and "Button" or "DropdownButton", nil, parent,
+		theirs and "UIPanelButtonTemplate" or nil)
 	button:SetSize(22, 22)
 	button.Icon = button:CreateTexture(nil, "OVERLAY")
 	button.Icon:SetPoint("CENTER")
@@ -181,7 +172,16 @@ function GVS.CreateSortButton(parent, onChange)
 		glow:SetAlpha(0.4)
 	end
 
-	button:SetScript("OnClick", function(self) OpenMenu(self, onChange) end)
+	if theirs then
+		button:SetScript("OnClick", function(self) OpenEllesmereMenu(self, onChange) end)
+	else
+		button:SetupMenu(function(_, root)
+			for _, choice in ipairs(CHOICES) do
+				root:CreateRadio(choice[2], function() return GVS.SortMode() == choice[1] end,
+					function() Pick(button, choice[1], onChange) end)
+			end
+		end)
+	end
 	button:SetScript("OnEnter", OnEnter)
 	button:SetScript("OnLeave", OnLeave)
 	GVS.Skin("sortbutton", button)
