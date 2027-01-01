@@ -165,6 +165,7 @@ end
 -- The icon takes the style's accent color while a sort order is chosen
 local function Paint(button)
 	local r, g, b = 0.65, 0.65, 0.65
+	if button.bare then r, g, b = 1, 1, 1 end
 	if GVS.SortMode() ~= "default" then
 		local theirs = Ellesmere()
 		if theirs and theirs.GetAccentColor then
@@ -234,7 +235,10 @@ end
 
 -- `beside` is the search box
 function GVS.CreateSortButton(parent, beside, onChange)
-	local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+	-- In the game's own look it is a bare gear, like the settings button in the spellbook
+	local bare = GVS.ActiveStyle() == "default"
+	local button = CreateFrame("Button", nil, parent, not bare and "UIPanelButtonTemplate" or nil)
+	button.bare = bare
 	button:SetSize(22, 22)
 	if GVS.ActiveStyle() == "ellesmere" then
 		-- In the corner, where EllesmereUI has it
@@ -248,6 +252,15 @@ function GVS.CreateSortButton(parent, beside, onChange)
 		or "Interface\\Buttons\\UI-OptionsButton")
 	button.Icon:SetSize(14, 14)
 	button.Icon:SetPoint("CENTER")
+	if bare then
+		button.Icon:SetAtlas("questlog-icon-setting", true)
+
+		local glow = button:CreateTexture(nil, "HIGHLIGHT")
+		glow:SetAtlas("questlog-icon-setting", true)
+		glow:SetPoint("CENTER")
+		glow:SetBlendMode("ADD")
+		glow:SetAlpha(0.4)
+	end
 
 	button:SetScript("OnClick", function(self) OpenMenu(self, onChange) end)
 	button:SetScript("OnEnter", OnEnter)
