@@ -25,7 +25,8 @@ function GVS.UsesMasque()
 end
 
 -- Masque crops an icon by its texture coordinates, which would show the whole sheet that an
--- atlas is cut from. This moves the crop back inside the atlas. Call after each skinning.
+-- atlas is cut from. This moves the crop back inside the atlas. Call it exactly once after all
+-- of the buttons have been skinned, as a second call would crop what is already cropped.
 local function FitAtlases()
 	if group.db and group.db.Disabled then return end
 
@@ -44,6 +45,24 @@ local function FitAtlases()
 	end
 end
 
+local function Refit()
+	if group.ReSkin then group:ReSkin() end
+	FitAtlases()
+end
+
+local pending = false
+
+-- Skins everything again a frame from now, when the game and Masque are done
+local function RefitSoon()
+	if pending then return end
+	pending = true
+
+	C_Timer.After(0, function()
+		pending = false
+		Refit()
+	end)
+end
+
 local watching = false
 
 function GVS.MasqueAdd(button, regions)
@@ -54,7 +73,7 @@ function GVS.MasqueAdd(button, regions)
 
 	if not watching and group.RegisterCallback then
 		watching = true
-		-- A frame later, when Masque is done
+		-- A change of skin in Masque's options skins everything again
 		group:RegisterCallback(function() C_Timer.After(0, FitAtlases) end)
 	end
 end
@@ -65,6 +84,8 @@ function GVS.MasqueResize(button)
 end
 
 -- The repair and junk buttons, and the buyback button
+local hooked = false
+
 function GVS.SkinVendorButtons()
 	if not GVS.UsesMasque() then return end
 
@@ -80,11 +101,8 @@ function GVS.SkinVendorButtons()
 				end
 			end
 			local atlas = icon and icon.GetAtlas and icon:GetAtlas()
+			if atlas then atlases[icon] = atlas end
 			GVS.MasqueAdd(button, {Icon = icon})
-			if atlas then
-				atlases[icon] = atlas
-				FitAtlases()
-			end
 		end
 	end
 
@@ -93,7 +111,23 @@ function GVS.SkinVendorButtons()
 	if not GVS.UsesEllesmere() and button then
 		if MerchantBuyBackItemSlotTexture then MerchantBuyBackItemSlotTexture:SetAlpha(0) end
 		GVS.MasqueAdd(button, {Icon = button.icon or button.Icon})
+
+		-- The undo arrow moves to the corner, clear of the icon and the skin's border
+		local arrow = button.UndoFrame and button.UndoFrame.Arrow
+		if arrow then
+			arrow:ClearAllPoints()
+			arrow:SetPoint("TOPRIGHT", -2, -2)
+			arrow:SetSize(14, 14)
+		end
 	end
+
+	-- The game gives the repair buttons their size when the vendor is opened, after the first
+	-- skinning
+	if not hooked then
+		hooked = true
+		hooksecurefunc("MerchantFrame_UpdateRepairButtons", RefitSoon)
+	end
+	RefitSoon()
 end
 
 -- After the option is changed. Our own icons follow at once. The game's buttons can't be put
