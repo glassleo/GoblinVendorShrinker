@@ -145,8 +145,10 @@ function GVS.RegisterOptions(onChange)
 		{"fadegray", "Fade and gray out"},
 		{"hide", "Hide"},
 	}
-	Dropdown("learnedStyle", "Learned items",
-		"How to show items you have already learned or collected", styles)
+	Dropdown("learnedStyle", "Collected cosmetics",
+		"How to show mounts, pets, toys and transmog you have already "
+			.. "collected. Recipes and heirlooms you already have are shown the same way.",
+		styles)
 	Dropdown("decorStyle", "Owned decor", "How to show house decor you already own", styles)
 
 	updatePreview = AddPreview(category)

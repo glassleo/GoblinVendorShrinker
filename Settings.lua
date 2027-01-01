@@ -8,8 +8,8 @@ GVS.defaults = {
 	thousands = "comma",
 	unavailableColor = "ffff0000",
 	-- How to show what the player already has: "normal", "gray", "fade", "fadegray" or "hide"
-	learnedStyle = "gray",
-	decorStyle = "gray",
+	learnedStyle = "fadegray",
+	decorStyle = "fadegray",
 
 	-- When the quantity box asks before buying. 0 turns a limit off.
 	confirm = true,

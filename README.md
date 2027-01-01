@@ -13,7 +13,7 @@ It is inspired by [Gnomish Vendor Shrinker](https://github.com/TekNoLogic/Gnomis
 - **Shift-right-click** to choose how many to buy, in a box that shows the total price.
 - **Ctrl-click** and **shift-click** work as usual, to preview an item or link it in chat.
 
-Items you can't use are highlighted in red, or in a color you pick in the options. Recipes, mounts, pets, toys, cosmetics and heirlooms you already have, and house decor you own, are grayed out unless you choose otherwise.
+Items you can't use are highlighted in red, or in a color you pick in the options. Recipes, mounts, pets, toys, cosmetics and heirlooms you already have, and house decor you own, are faded and grayed out unless you choose otherwise.
 
 ## Buying many
 
@@ -48,7 +48,7 @@ You can find these under **Options > AddOns > Goblin Vendor Shrinker**:
 - **Money format:** coin icons, coins without the copper from 1 gold and the silver from 100 gold, or one of two compact text formats.
 - **Large numbers:** separate thousands with a comma or a space.
 - **Unavailable items:** the highlight color for items you can't use.
-- **Learned items** and **Owned decor:** show them normally, gray them out, fade them out, both, or hide them.
+- **Collected cosmetics** (mounts, pets, toys and transmog, plus recipes and heirlooms) and **Owned decor:** show them normally, gray them out, fade them out, both, or hide them.
 - **Large purchases:** when to ask before buying: more than a stack, a number of items, a gold price, or other currencies.
 
 ## Issues
