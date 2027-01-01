@@ -5,7 +5,6 @@ GVS.TITLE = "Goblin Vendor Shrinker"
 GVS.defaults = {
 	size = "medium",
 	masque = true, -- does nothing without Masque
-	largeIcons = false,
 	qualityBorder = true,
 	money = "coins",
 	unavailableColor = "ffff0000",
@@ -28,15 +27,15 @@ GVS.defaults = {
 -- The rows always fill the same height, so bigger rows means fewer of them
 local SIZES = {
 	small = {
-		count = 14, height = 21, icon = 17, step = 5, nameLines = 2,
+		count = 14, height = 21, icon = 19, step = 5, nameLines = 2,
 		nameFont = "GameFontNormalSmall", priceFont = "NumberFontNormal",
 	},
 	medium = {
-		count = 10, height = 29.4, icon = 24, step = 4, nameLines = 2,
+		count = 10, height = 29.4, icon = 27, step = 4, nameLines = 2,
 		nameFont = "GameFontNormalSmall2", priceFont = "NumberFontNormal",
 	},
 	large = {
-		count = 7, height = 42, icon = 34, step = 3, nameLines = 3,
+		count = 7, height = 42, icon = 39, step = 3, nameLines = 3,
 		nameFont = "GameFontNormal", priceFont = "NumberFontNormalLarge",
 	},
 }
@@ -94,8 +93,7 @@ function GVS.LoadSettings()
 	end
 
 	GVS.db.thousands = nil -- no longer an option
-	if rawget(GVS.db, "masqueLarge") then GVS.db.largeIcons = true end
-	GVS.db.masqueLarge = nil
+	GVS.db.largeIcons, GVS.db.masqueLarge = nil, nil
 
 	-- Turning these limits off used to be saved as a value of 0
 	for value, enabled in pairs({confirmCount = "confirmItems", confirmMoney = "confirmPrice"}) do

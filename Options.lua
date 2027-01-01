@@ -291,9 +291,6 @@ function GVS.RegisterOptions(onChange)
 	Dropdown("size", "Size", "Sets the size of the rows in the vendor list.",
 		{{"small", "Small"}, {"medium", "Medium"}, {"large", "Large"}})
 
-	local large = Register("largeIcons", "Larger Icons", Settings.VarType.Boolean)
-	Settings.CreateCheckbox(category, large, "Makes the icons in the vendor list a bit bigger.")
-
 	local formats = {}
 	for _, format in ipairs(GVS.moneyFormats) do
 		formats[#formats + 1] = {format, GVS.MoneyString(SAMPLE_AMOUNT, format)}

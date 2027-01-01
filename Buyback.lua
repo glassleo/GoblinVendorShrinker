@@ -54,7 +54,7 @@ local function Size()
 	local fitted = {}
 	for key, value in pairs(size) do fitted[key] = value end
 	fitted.height = height
-	fitted.icon = math.min(size.icon, height - 4)
+	fitted.icon = math.min(size.icon, height - 2)
 	fitted.nameLines = 2
 	return fitted
 end
