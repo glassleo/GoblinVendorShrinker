@@ -82,8 +82,11 @@ function ListMixin:Filter()
 	wipe(self.matches)
 
 	local matches = GVS.CompileSearch(self.query)
+	local hides = GVS.HidesOwned()
 	for index = 1, GetMerchantNumItems() do
-		if not matches or matches(GetMerchantItemLink(index)) then
+		local link = GetMerchantItemLink(index)
+		local hidden = hides and link and GVS.Style(GVS.OwnedKind(link)) == "hide"
+		if not hidden and (not matches or matches(link)) then
 			self.matches[#self.matches + 1] = index
 		end
 	end
@@ -174,6 +177,7 @@ end
 -- After a change in the options
 function ListMixin:ApplySettings()
 	local size = GVS.Size()
+	self.stale = true -- what is hidden may have changed
 	for slot, row in ipairs(self.rows) do
 		row:ClearAllPoints()
 		row:SetPoint("TOPLEFT", 0, -(slot - 1) * size.height)
@@ -186,12 +190,16 @@ end
 local PLAYER_EVENTS = {
 	"BAG_UPDATE_DELAYED", "CURRENCY_DISPLAY_UPDATE", "NEW_RECIPE_LEARNED", "NEW_MOUNT_ADDED",
 	"NEW_PET_ADDED", "NEW_TOY_ADDED", "HEIRLOOMS_UPDATED", "TRANSMOG_COLLECTION_UPDATED",
+	"HOUSING_STORAGE_UPDATED", "HOUSE_DECOR_ADDED_TO_CHEST",
 }
 
 local function OnShow(list)
 	list:RegisterEvent("MERCHANT_UPDATE")
 	list:RegisterEvent("MERCHANT_FILTER_ITEM_UPDATE")
 	for _, event in ipairs(PLAYER_EVENTS) do list:RegisterEvent(event) end
+
+	-- The game only knows how much decor is in storage while a catalog search exists
+	list.catalog = C_HousingCatalog.CreateCatalogSearcher()
 
 	GVS.ForgetPlayerState()
 	list.offset = 0
@@ -209,14 +217,15 @@ end
 
 local function OnEvent(list, event)
 	if event == "GET_ITEM_INFO_RECEIVED" then
-		-- Only a search depends on item data for what is listed
-		if list.query ~= "" then list.stale = true end
+		-- Only a search or hiding depends on item data for what is listed
+		if list.query ~= "" or GVS.HidesOwned() then list.stale = true end
 		list:QueueDraw()
 	elseif event == "MERCHANT_UPDATE" or event == "MERCHANT_FILTER_ITEM_UPDATE" then
 		GVS.ForgetPlayerState()
 		list:Invalidate()
 	else
 		GVS.ForgetPlayerState()
+		if GVS.HidesOwned() then list.stale = true end
 		list:QueueDraw()
 	end
 end

@@ -46,11 +46,12 @@ end
 
 local collectible = {} -- link -> can this kind of item be learned at all
 local learned = {} -- link -> true, learning is never undone
-local unlearned, missingRank = {}, {} -- cleared when the player's things change
+local unlearned, missingRank, decorOwned = {}, {}, {} -- cleared when the player's things change
 
 function GVS.ForgetPlayerState()
 	wipe(unlearned)
 	wipe(missingRank)
+	wipe(decorOwned)
 	wipe(tooltips)
 end
 
@@ -109,6 +110,29 @@ function GVS.IsLearned(link)
 	return false
 end
 
+-- Decor for the house counts as owned when there is at least one in storage or placed
+function GVS.OwnsDecor(link)
+	local owned = decorOwned[link]
+	if owned ~= nil then return owned end
+
+	local id = C_Item.GetItemInfoInstant(link)
+	if not id or not C_Item.IsDecorItem(id) then return false end
+
+	local entry = C_HousingCatalog.GetCatalogEntryInfoByItem(id)
+	if not entry then return false end
+
+	owned = (entry.totalNumStored or 0) + (entry.totalNumPlaced or 0)
+		+ (entry.remainingRedeemable or 0) > 0
+	decorOwned[link] = owned
+	return owned
+end
+
+-- Returns "learned", "decor" or nil
+function GVS.OwnedKind(link)
+	if GVS.IsLearned(link) then return "learned" end
+	if GVS.OwnsDecor(link) then return "decor" end
+end
+
 -- A recipe that can't be learned before the previous rank of it
 function GVS.NeedsEarlierRank(link)
 	local answer = missingRank[link]
@@ -147,9 +171,12 @@ function GVS.ReadMerchantItem(index, out)
 
 	-- Unusable items are tinted. Unavailable ones also include recipes that need an earlier
 	-- rank first, and get a highlighted row.
-	local isLearned = link ~= nil and GVS.IsLearned(link)
+	local kind
+	if link then kind = GVS.OwnedKind(link) end
+
+	-- Decor can be bought again, so owning it doesn't change whether it is available
 	local unusable, unavailable = false, false
-	if not isLearned then
+	if kind ~= "learned" then
 		unusable = not (info and info.isPurchasable and info.isUsable)
 		unavailable = unusable or (link ~= nil and GVS.NeedsEarlierRank(link))
 	end
@@ -160,7 +187,7 @@ function GVS.ReadMerchantItem(index, out)
 	out.stack = info and info.stackCount or 1
 	out.stock = stock
 	out.extendedCost = info and info.hasExtendedCost or false
-	out.learned = isLearned
+	out.kind = kind
 	out.unusable, out.unavailable = unusable, unavailable
 	return out
 end

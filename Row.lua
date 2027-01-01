@@ -90,7 +90,9 @@ GVS.LayOutCosts = RowMixin.SetCosts
 
 -- `item` is a table like the ones from GVS.ReadMerchantItem
 function RowMixin:Display(item, costs)
-	local gray = item.learned and GVS.db.grayLearned
+	local style = GVS.Style(item.kind)
+	local gray = style == "gray" or style == "fadegray"
+	self:SetAlpha((style == "fade" or style == "fadegray") and 0.5 or 1)
 
 	self:SetShade(item.unavailable)
 

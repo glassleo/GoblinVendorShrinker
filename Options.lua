@@ -18,8 +18,12 @@ local SAMPLES = {
 		unusable = true, unavailable = true,
 	},
 	{
-		name = "Timely Buzzbee", quality = 4, price = 0, learned = true,
+		name = "Timely Buzzbee", quality = 4, price = 0, kind = "learned",
 		itemID = 232624, currencyID = 1166, amount = 5000,
+	},
+	{
+		name = "Ornate Lantern", quality = 1, price = 500000, kind = "decor",
+		texture = "Interface\\Icons\\INV_Misc_Lantern_01",
 	},
 }
 for _, sample in ipairs(SAMPLES) do
@@ -39,9 +43,12 @@ local function CreatePreview()
 
 	function box:Update()
 		local size = GVS.Size()
+		local shown = 0
 		for number, sample in ipairs(SAMPLES) do
 			local row = rows[number]
-			row:SetPoint("TOPLEFT", PADDING, -PADDING - (number - 1) * size.height)
+			row:SetShown(GVS.Style(sample.kind) ~= "hide")
+			if row:IsShown() then shown = shown + 1 end
+			row:SetPoint("TOPLEFT", PADDING, -PADDING - math.max(shown - 1, 0) * size.height)
 			row:SetSizing(size)
 
 			local costs = {}
@@ -52,7 +59,7 @@ local function CreatePreview()
 			end
 			row:Display(sample, costs)
 		end
-		self:SetHeight(size.height * #SAMPLES + PADDING * 2)
+		self:SetHeight(size.height * shown + PADDING * 2)
 	end
 
 	box:Update()
@@ -131,9 +138,16 @@ function GVS.RegisterOptions(onChange)
 		Register("unavailableColor", "Unavailable items", Settings.VarType.String),
 		"The highlight for items you can't use")
 
-	Settings.CreateCheckbox(category,
-		Register("grayLearned", "Gray out learned items", Settings.VarType.Boolean),
-		"Show items you have already learned or collected in gray")
+	local styles = {
+		{"normal", "Show normally"},
+		{"gray", "Gray out"},
+		{"fade", "Fade out"},
+		{"fadegray", "Fade and gray out"},
+		{"hide", "Hide"},
+	}
+	Dropdown("learnedStyle", "Learned items",
+		"How to show items you have already learned or collected", styles)
+	Dropdown("decorStyle", "Owned decor", "How to show house decor you already own", styles)
 
 	updatePreview = AddPreview(category)
 

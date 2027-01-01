@@ -7,7 +7,9 @@ GVS.defaults = {
 	money = "coins",
 	thousands = "comma",
 	unavailableColor = "ffff0000",
-	grayLearned = true,
+	-- How to show what the player already has: "normal", "gray", "fade", "fadegray" or "hide"
+	learnedStyle = "gray",
+	decorStyle = "gray",
 
 	-- When the quantity box asks before buying. 0 turns a limit off.
 	confirm = true,
@@ -35,6 +37,17 @@ local SIZES = {
 
 function GVS.Size()
 	return SIZES[GVS.db.size] or SIZES[GVS.defaults.size]
+end
+
+-- `kind` is "learned", "decor" or nil for something the player doesn't have yet
+function GVS.Style(kind)
+	if kind == "learned" then return GVS.db.learnedStyle end
+	if kind == "decor" then return GVS.db.decorStyle end
+	return "normal"
+end
+
+function GVS.HidesOwned()
+	return GVS.db.learnedStyle == "hide" or GVS.db.decorStyle == "hide"
 end
 
 function GVS.UnavailableRGB()
