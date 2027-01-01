@@ -333,6 +333,8 @@ function GVS.RegisterOptions(onChange)
 
 	Settings.RegisterInitializer(category,
 		CreateSettingsListSectionHeaderInitializer("Large Purchases"))
+	Settings.RegisterInitializer(category, Settings.CreateElementInitializer(
+		"GoblinVendorShrinkerPurchaseNoteTemplate", {name = "Large Purchases"}))
 
 	Checkbox("confirm", "Confirm Large Purchases",
 		"Asks for confirmation before the quantity window makes a large purchase, as set below.")
