@@ -103,7 +103,7 @@ local function IsLarge(quantity, maxStack, money, hasCosts)
 end
 
 StaticPopupDialogs[CONFIRM] = {
-	text = "Buy %d \195\151 %s?",
+	text = "Buy %s \195\151 %s?",
 	button1 = YES,
 	button2 = NO,
 	OnAccept = function(_, purchase)
@@ -197,7 +197,7 @@ local function Buy()
 	box:Hide()
 
 	if large then
-		StaticPopup_Show(CONFIRM, purchase.quantity, name, purchase)
+		StaticPopup_Show(CONFIRM, GVS.Number(purchase.quantity), name, purchase)
 	else
 		GVS.Buy(purchase.index, purchase.quantity)
 	end

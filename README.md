@@ -46,7 +46,6 @@ You can find these under **Options > AddOns > Goblin Vendor Shrinker**, or by ty
 - **Use Masque:** skins the item icons and the vendor's buttons with [Masque](https://www.curseforge.com/wow/addons/masque), if you have it; the Choose Skin button picks the skin.
 - **Quality Borders:** outlines item icons in the color of the item's quality.
 - **Money Format:** coin icons, coins without the copper from 1 gold and the silver from 100 gold, or one of two compact text formats.
-- **Large Numbers:** separate thousands with a comma or a space.
 - **Unavailable Items:** the highlight color for items you can't use.
 - **Cosmetics and Heirlooms** (mounts, pets, toys, transmog and heirlooms), **Known Recipes** and **Owned Decor:** show them normally, mute them or hide them. Hiding known recipes only hides the ones that bind when picked up, so you can still buy the others for someone else.
 - **Muted Look:** gray, faded or both.

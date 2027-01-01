@@ -7,7 +7,6 @@ GVS.defaults = {
 	masque = true, -- does nothing without Masque
 	qualityBorder = true,
 	money = "coins",
-	thousands = "comma",
 	unavailableColor = "ffff0000",
 	-- What to do with what the player already has: "normal", "gray" or "hide"
 	learnedStyle = "gray", -- cosmetics and heirlooms
@@ -92,6 +91,8 @@ function GVS.LoadSettings()
 			GVS.db[key] = nil
 		end
 	end
+
+	GVS.db.thousands = nil -- no longer an option
 
 	-- Turning these limits off used to be saved as a value of 0
 	for value, enabled in pairs({confirmCount = "confirmItems", confirmMoney = "confirmPrice"}) do

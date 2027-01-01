@@ -9,13 +9,11 @@ local function Split(copper)
 	return math.floor(copper / GOLD), math.floor(copper / SILVER) % 100, copper % 100
 end
 
--- `style` is "comma" or "space", and defaults to the player's choice
-function GVS.Number(amount, style)
-	if (style or GVS.db.thousands) ~= "space" then return BreakUpLargeNumbers(amount) end
-
+-- 1,234,567, whatever the game's language
+function GVS.Number(amount)
 	local text, found = tostring(amount), nil
 	repeat
-		text, found = text:gsub("^(%d+)(%d%d%d)", "%1 %2")
+		text, found = text:gsub("^(%d+)(%d%d%d)", "%1,%2")
 	until found == 0
 	return text
 end

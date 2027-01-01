@@ -297,11 +297,6 @@ function GVS.RegisterOptions(onChange)
 	end
 	Dropdown("money", "Money Format", "Sets how gold, silver and copper prices are shown.", formats)
 
-	Dropdown("thousands", "Large Numbers", "Sets how thousands are separated in large numbers.", {
-		{"comma", GVS.Number(SAMPLE_AMOUNT, "comma")},
-		{"space", GVS.Number(SAMPLE_AMOUNT, "space")},
-	})
-
 	Settings.CreateColorSwatch(category,
 		Register("unavailableColor", "Unavailable Items", Settings.VarType.String),
 		"Sets the highlight color for items you can't use.")

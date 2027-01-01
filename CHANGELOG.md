@@ -11,7 +11,7 @@ First release. Goblin Vendor Shrinker shows a vendor's items as one compact, scr
 - Masque support for the item icons and the vendor's buttons.
 - Quality borders on item icons, with a setting to turn them off.
 - A sort button: by name, price, item quality or usable items first.
-- Four money formats, and comma or space in large numbers.
+- Four money formats.
 - Cosmetics and heirlooms, known recipes and owned decor are muted, or can each be shown
   normally or hidden, and items you can't use are highlighted.
 - Shift-right-click to buy any number, with Stack and Max buttons, the total price and a
