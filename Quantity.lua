@@ -383,6 +383,8 @@ function GVS.OpenQuantityBox(row, index)
 	box.name = info.name or ""
 	box.itemName:SetText("|c" .. hex .. box.name .. "|r")
 	box:SetPortraitToAsset(info.texture)
+	-- GW2 UI shows the picture in a header of its own instead
+	if box.gwHeader then box.gwHeader.windowIcon:SetTexture(info.texture) end
 	Recount()
 
 	box:ClearAllPoints()

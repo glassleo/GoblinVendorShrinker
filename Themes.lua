@@ -345,14 +345,47 @@ function hosts.elvui(ready)
 	return true
 end
 
--- GW2 UI adds its methods to every frame. It only exposes some of its skinning that way.
+-- GW2 UI has a skinning interface for other addons (AddonSkinIntegrationReadMe.md in GW2 UI),
+-- and adds methods of its own to every frame and texture
 function hosts.gw2(ready)
-	if not C_AddOns.IsAddOnLoaded("GW2_UI") then return false end
+	if not (C_AddOns.IsAddOnLoaded("GW2_UI") and GW2_ADDON) then return false end
 
+	local GW = GW2_ADDON
 	ready({
+		window = function(frame)
+			GW.HandlePortraitFrame(frame)
+			-- The same header and background as the vendor window has
+			GW.CreateFrameHeaderWithBody(frame, frame:GetTitleText(), nil, {frame.Inset})
+			local header = frame.gwHeader
+			header.BGLEFT:SetWidth(frame:GetWidth() - 20)
+			header.windowIcon:SetSize(48, 48)
+			header.windowIcon:ClearAllPoints()
+			header.windowIcon:SetPoint("CENTER", header, "BOTTOMLEFT", 30, 19)
+		end,
+		panel = function(frame)
+			frame:GwStripTextures()
+			if frame.NineSlice then frame.NineSlice:Hide() end
+			frame:GwCreateBackdrop(GW.BackdropTemplates.DefaultWithSmallBorder, true)
+		end,
 		button = function(button) button:GwSkinButton(false, true) end,
-		close = function(button) button:GwSkinButton(true) end,
-	}, DAMAGE_TEXT_FONT)
+		editbox = function(box) GW.SkinTextBox(box.Middle, box.Left, box.Right) end,
+		scrollbar = function(bar) GW.HandleTrimScrollBar(bar) end,
+		close = function(button)
+			button:GwSkinButton(true)
+			button:SetSize(20, 20)
+		end,
+		arrow = function(button, text)
+			GW.HandleNextPrevButton(button, text == "<" and "left" or "right")
+		end,
+		icon = function(texture)
+			texture:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+			texture:GwCreateBackdrop(GW.BackdropTemplates.ColorableBorderOnly, true)
+		end,
+		row = function(row)
+			row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+			row.icon:GwCreateBackdrop(GW.BackdropTemplates.ColorableBorderOnly, true)
+		end,
+	}, UNIT_NAME_FONT)
 	return true
 end
 
