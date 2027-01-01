@@ -15,7 +15,8 @@ GVS.styles = {
 }
 
 local function ClassColor()
-	local color = C_ClassColor.GetClassColor(select(2, UnitClass("player")))
+	local _, class = UnitClass("player")
+	local color = C_ClassColor.GetClassColor(class)
 	return {color.r, color.g, color.b}
 end
 
