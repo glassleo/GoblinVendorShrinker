@@ -212,6 +212,18 @@ function GVS.RegisterOptions(onChange)
 				.. "Masque's own options.")
 	end
 
+	local border = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_qualityBorder",
+		"qualityBorder", GVS.db, Settings.VarType.Boolean, "Quality Borders",
+		GVS.defaults.qualityBorder)
+	border:SetValueChangedCallback(function()
+		Changed()
+		GVS.SkinVendorButtons()
+		GVS.RepaintSold()
+		GVS.UpdateBuybackBorder()
+	end)
+	Settings.CreateCheckbox(category, border,
+		"Outlines item icons in the color of the item's quality.")
+
 	Dropdown("size", "Size", "Sets the size of the rows in the vendor list.",
 		{{"small", "Small"}, {"medium", "Medium"}, {"large", "Large"}})
 

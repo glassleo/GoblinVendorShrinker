@@ -105,3 +105,22 @@ function GVS.CreateBuybackList()
 	end)
 	return list
 end
+
+
+--[[ The border on the game's own buyback button, on the vendor tab ]]
+
+local hidden = false -- whether it is us that took it away
+
+function GVS.UpdateBuybackBorder()
+	local button = MerchantBuyBackItemItemButton
+	local border = button and button.IconBorder
+	if not border then return end
+
+	if not GVS.db.qualityBorder then
+		if border:IsShown() then hidden = true end
+		border:Hide()
+	elseif hidden then
+		hidden = false
+		border:Show()
+	end
+end

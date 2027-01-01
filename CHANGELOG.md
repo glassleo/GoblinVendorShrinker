@@ -9,6 +9,7 @@ First release. Goblin Vendor Shrinker shows a vendor's items as one compact, scr
 - Takes the look of EllesmereUI when that is enabled.
 - The Buyback tab is a list too.
 - Masque support for the item icons and the vendor's buttons.
+- Quality borders on item icons, with a setting to turn them off.
 - A sort button: by name, price, item quality or usable items first.
 - Four money formats, and comma or space in large numbers.
 - Cosmetics and heirlooms, known recipes and owned decor are muted, or can each be shown

@@ -5,6 +5,7 @@ GVS.TITLE = "Goblin Vendor Shrinker"
 GVS.defaults = {
 	size = "medium",
 	masque = true, -- does nothing without Masque
+	qualityBorder = true,
 	money = "coins",
 	thousands = "comma",
 	unavailableColor = "ffff0000",

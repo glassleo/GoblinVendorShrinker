@@ -123,16 +123,17 @@ function RowMixin:SetOutline(quality, gray)
 	if gray then r, g, b = 0.5, 0.5, 0.5 end
 
 	local plain = self.icon == self.plainIcon
+	local wanted = GVS.db.qualityBorder
 	-- EllesmereUI's look has thin edges of its own, which Masque's skin replaces
 	for _, edge in ipairs(self.qualityEdges or {}) do
 		edge:SetColorTexture(r, g, b)
-		edge:SetShown(plain)
+		edge:SetShown(plain and wanted)
 	end
 
 	local border = not plain and self.iconButton.IconBorder or not self.qualityEdges and self.plainBorder
 	self.plainBorder:SetShown(border == self.plainBorder)
 	if border then
-		border:SetShown(quality >= 1) -- poor items have none
+		border:SetShown(wanted and quality >= 1) -- poor items have none
 		border:SetVertexColor(r, g, b)
 	end
 end

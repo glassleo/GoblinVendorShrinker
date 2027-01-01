@@ -174,8 +174,12 @@ local function PaintSold()
 	local link = texture and GetBuybackItemLink(index)
 	local quality = link and select(3, C_Item.GetItemInfo(link))
 	local r, g, b = unpack(palette.border)
-	if quality then r, g, b = C_Item.GetItemQualityColor(quality) end
+	if quality and GVS.db.qualityBorder then r, g, b = C_Item.GetItemQualityColor(quality) end
 	for _, edge in ipairs(sold.edges) do edge:SetColorTexture(r, g, b) end
+end
+
+function GVS.RepaintSold()
+	if sold then PaintSold() end
 end
 
 -- Everything the game draws on the button is hidden, and a square like EllesmereUI's

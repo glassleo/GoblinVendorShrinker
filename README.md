@@ -44,6 +44,7 @@ You can find these under **Options > AddOns > Goblin Vendor Shrinker**, or by ty
 
 - **Size:** small, medium or large rows.
 - **Use Masque:** shown when Masque is installed. Skins the item icons and the vendor's buttons; pick the skin in Masque's options.
+- **Quality Borders:** outlines item icons in the color of the item's quality.
 - **Money Format:** coin icons, coins without the copper from 1 gold and the silver from 100 gold, or one of two compact text formats.
 - **Large Numbers:** separate thousands with a comma or a space.
 - **Unavailable Items:** the highlight color for items you can't use.
