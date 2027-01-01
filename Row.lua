@@ -36,6 +36,13 @@ local function CreateCost(row)
 end
 
 
+-- The options preview scrolls to places between the screen's pixels, where snapping a thin
+-- border to them leaves its sides uneven
+local function Smooth(border)
+	border:SetSnapToPixelGrid(false)
+	border:SetTexelSnappingBias(0)
+end
+
 local RowMixin = {}
 
 -- Lines the costs up to the left of the gold price, and returns the leftmost thing
@@ -80,6 +87,7 @@ function RowMixin:SetIconButton(on)
 		button.IconBorder = button:CreateTexture(nil, "OVERLAY")
 		button.IconBorder:SetAllPoints()
 		button.IconBorder:SetTexture("Interface\\Common\\WhiteIconFrame")
+		if not self.interactive then Smooth(button.IconBorder) end
 		self.iconButton = button
 		GVS.MasqueAdd(button, {Icon = button.icon, IconBorder = button.IconBorder})
 	end
@@ -234,6 +242,7 @@ function GVS.CreateRow(parent, interactive)
 	row.plainBorder = row:CreateTexture(nil, "ARTWORK")
 	row.plainBorder:SetAllPoints(row.plainIcon)
 	row.plainBorder:SetTexture("Interface\\Common\\WhiteIconFrame")
+	if not interactive then Smooth(row.plainBorder) end
 
 	row.label = row:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
 	row.label:SetJustifyH("LEFT")
