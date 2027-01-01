@@ -167,7 +167,8 @@ local function SetQuantity(quantity, keepText)
 
 	local changed = box.quantity ~= math.min(box.price.stack, most)
 	box.reset:SetEnabled(changed)
-	box.reset:SetAlpha(changed and 1 or 0.4)
+	box.reset:GetNormalTexture():SetDesaturated(not changed)
+	box.reset:SetAlpha(changed and 1 or 0.3)
 
 	-- The buttons say what they will do
 	box.stack:SetText(stackable and GVS.Number(box.maxStack) or "Stack")
