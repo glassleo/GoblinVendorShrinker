@@ -40,6 +40,10 @@ Type part of an item's name or type, or use one of these:
 
 Combine them with `&` (both), `|` (either) and `!` (not).
 
+## Sorting
+
+With the EllesmereUI style, the button beside the class filter sorts the vendor by name, price, item quality or usable items first.
+
 ## Options
 
 You can find these under **Options > AddOns > Goblin Vendor Shrinker**:

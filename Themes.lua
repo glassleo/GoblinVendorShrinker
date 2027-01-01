@@ -445,7 +445,7 @@ local function SeatFilter()
 	if not filter then return end
 
 	filter:ClearAllPoints()
-	filter:SetPoint("RIGHT", MerchantFrame, "TOPRIGHT", -11, -42)
+	filter:SetPoint("RIGHT", MerchantFrame, "TOPRIGHT", -39, -42) -- left of the sort button
 	filter:SetSize(120, 22)
 end
 
@@ -578,6 +578,7 @@ function hosts.ellesmere(ready)
 			button = S.Button,
 			editbox = S.EditBox,
 			scrollbar = S.ScrollBar,
+			sortbutton = function(button) S.Button(button, {"Icon"}) end,
 			close = S.CloseButton,
 			arrow = S.PageButton,
 			icon = function(texture, owner) S.SquareIcon(texture, owner) end,
@@ -782,6 +783,7 @@ function GVS.LoadStyle(onReady)
 		fontPath, fontOutline = font, outline
 		if style == "ellesmere" then
 			painter.row = EllesmereRow
+			painter.sortbutton = painter.sortbutton or flat.button
 			local skin = painter.scrollbar
 			painter.scrollbar = function(bar)
 				skin(bar)

@@ -62,7 +62,7 @@ local function CreateSearchBox(list)
 	if GVS.ActiveStyle() == "ellesmere" then
 		-- There is no portrait in the corner here, so the box lines up with the rows
 		box:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 6, 14)
-		box:SetWidth(184)
+		box:SetWidth(156)
 		if box.Instructions then box.Instructions:SetText("Search Items...") end
 	else
 		box:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 55, 14)
@@ -99,6 +99,7 @@ function ListMixin:Filter()
 			self.matches[#self.matches + 1] = index
 		end
 	end
+	GVS.Sort(self.matches)
 	self.listed = GetMerchantNumItems()
 	self.stale = false
 end
@@ -289,7 +290,7 @@ end
 local function OnEvent(list, event)
 	if event == "GET_ITEM_INFO_RECEIVED" then
 		-- Only a search or hiding depends on item data for what is listed
-		if list.query ~= "" or GVS.HidesOwned() then list.stale = true end
+		if list.query ~= "" or GVS.HidesOwned() or GVS.SortMode() == "quality" then list.stale = true end
 		list:QueueDraw()
 	elseif event == "MERCHANT_UPDATE" or event == "MERCHANT_FILTER_ITEM_UPDATE" then
 		GVS.ForgetPlayerState()
@@ -318,6 +319,13 @@ function GVS.CreateList()
 	GVS.Skin("scrollbar", bar)
 
 	list.searchBox = CreateSearchBox(list)
+
+	if GVS.ActiveStyle() == "ellesmere" then
+		GVS.CreateSortButton(list, function()
+			list.offset = 0
+			list:Invalidate()
+		end)
+	end
 
 	-- Guild Wars 2 names the money at the bottom of its vendor window
 	if GVS.ActiveStyle() == "gw2" then

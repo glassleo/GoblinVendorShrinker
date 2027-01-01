@@ -25,6 +25,7 @@ Themes.lua
 Money.lua
 Items.lua
 Search.lua
+Sort.lua
 Buying.lua
 Row.lua
 Quantity.lua
