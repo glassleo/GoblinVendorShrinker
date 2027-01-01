@@ -77,13 +77,17 @@ function RowMixin:SetIconButton(on)
 		button:SetSize(self.size.icon, self.size.icon)
 		button.icon = button:CreateTexture(nil, "BORDER")
 		button.icon:SetAllPoints()
+		button.IconBorder = button:CreateTexture(nil, "OVERLAY")
+		button.IconBorder:SetAllPoints()
+		button.IconBorder:SetTexture("Interface\\Common\\WhiteIconFrame")
 		self.iconButton = button
-		GVS.MasqueAdd(button, {Icon = button.icon})
+		GVS.MasqueAdd(button, {Icon = button.icon, IconBorder = button.IconBorder})
 	end
 
 	local button = self.iconButton
 	if button then button:SetShown(on) end
 	self.plainIcon:SetShown(not on)
+	self.plainBorder:SetShown(not on)
 	self.icon = on and button.icon or self.plainIcon
 	self.iconSpace = on and button or self.plainIcon
 end
@@ -113,6 +117,26 @@ end
 -- The quantity box shows its total the same way
 GVS.LayOutCosts = RowMixin.SetCosts
 
+-- The outline in the item's quality color, as the game's own item buttons have it
+function RowMixin:SetOutline(quality, gray)
+	local r, g, b = C_Item.GetItemQualityColor(quality)
+	if gray then r, g, b = 0.5, 0.5, 0.5 end
+
+	local plain = self.icon == self.plainIcon
+	-- EllesmereUI's look has thin edges of its own, which Masque's skin replaces
+	for _, edge in ipairs(self.qualityEdges or {}) do
+		edge:SetColorTexture(r, g, b)
+		edge:SetShown(plain)
+	end
+
+	local border = not plain and self.iconButton.IconBorder or not self.qualityEdges and self.plainBorder
+	self.plainBorder:SetShown(border == self.plainBorder)
+	if border then
+		border:SetShown(quality >= 1) -- poor items have none
+		border:SetVertexColor(r, g, b)
+	end
+end
+
 -- `item` is a table like the ones from GVS.ReadMerchantItem
 function RowMixin:Display(item, costs)
 	local style = GVS.Style(item.kind)
@@ -122,13 +146,7 @@ function RowMixin:Display(item, costs)
 	self:SetShade(item.unavailable)
 
 	self.icon:SetTexture(item.texture)
-	if self.qualityEdges then
-		local r, g, b = C_Item.GetItemQualityColor(item.quality)
-		for _, edge in ipairs(self.qualityEdges) do
-			edge:SetColorTexture(r, g, b)
-			edge:SetShown(self.icon == self.plainIcon) -- Masque's skin has a border of its own
-		end
-	end
+	self:SetOutline(item.quality, gray)
 	self.icon:SetDesaturated(gray)
 	if item.unusable then
 		local r, g, b = GVS.UnavailableRGB()
@@ -211,6 +229,10 @@ function GVS.CreateRow(parent, interactive)
 	row.icon = row:CreateTexture(nil, "BORDER")
 	row.icon:SetPoint("LEFT", 2, 0)
 	row.plainIcon = row.icon
+
+	row.plainBorder = row:CreateTexture(nil, "ARTWORK")
+	row.plainBorder:SetAllPoints(row.plainIcon)
+	row.plainBorder:SetTexture("Interface\\Common\\WhiteIconFrame")
 
 	row.label = row:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
 	row.label:SetJustifyH("LEFT")
