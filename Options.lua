@@ -188,4 +188,9 @@ function GVS.RegisterOptions(onChange)
 	Checkbox("confirmCurrency", "Other Currencies",
 		"Asks for confirmation when the price includes currencies other than gold, or items.")
 	Settings.RegisterAddOnCategory(category)
+
+	SLASH_GOBLINVENDORSHRINKER1 = "/gvs"
+	SlashCmdList.GOBLINVENDORSHRINKER = function()
+		Settings.OpenToCategory(category:GetID())
+	end
 end

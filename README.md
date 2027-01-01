@@ -50,7 +50,7 @@ With EllesmereUI enabled, the vendor window takes its look. In its Blizzard wind
 
 ## Options
 
-You can find these under **Options > AddOns > Goblin Vendor Shrinker**:
+You can find these under **Options > AddOns > Goblin Vendor Shrinker**, or by typing `/gvs`:
 
 - **Size:** small, medium or large rows.
 - **Money Format:** coin icons, coins without the copper from 1 gold and the silver from 100 gold, or one of two compact text formats.
