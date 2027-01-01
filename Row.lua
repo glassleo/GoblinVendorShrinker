@@ -117,10 +117,12 @@ end
 -- The quantity box shows its total the same way
 GVS.LayOutCosts = RowMixin.SetCosts
 
--- The outline in the item's quality color, as the game's own item buttons have it
-function RowMixin:SetOutline(quality, gray)
+-- The outline in the item's quality color, as the game's own item buttons have it. On an item
+-- that can't be had it takes the color for those instead.
+function RowMixin:SetOutline(quality, gray, unavailable)
 	local r, g, b = C_Item.GetItemQualityColor(quality)
 	if gray then r, g, b = 0.5, 0.5, 0.5 end
+	if unavailable then r, g, b = GVS.UnavailableRGB() end
 
 	local plain = self.icon == self.plainIcon
 	local wanted = GVS.db.qualityBorder
@@ -133,7 +135,7 @@ function RowMixin:SetOutline(quality, gray)
 	local border = not plain and self.iconButton.IconBorder or not self.qualityEdges and self.plainBorder
 	self.plainBorder:SetShown(border == self.plainBorder)
 	if border then
-		border:SetShown(wanted and quality >= 1) -- poor items have none
+		border:SetShown(wanted and (unavailable or quality >= 1)) -- poor items have none
 		border:SetVertexColor(r, g, b)
 	end
 end
@@ -147,7 +149,7 @@ function RowMixin:Display(item, costs)
 	self:SetShade(item.unavailable)
 
 	self.icon:SetTexture(item.texture)
-	self:SetOutline(item.quality, gray)
+	self:SetOutline(item.quality, gray, item.unavailable)
 	self.icon:SetDesaturated(gray)
 	if item.unusable then
 		local r, g, b = GVS.UnavailableRGB()
