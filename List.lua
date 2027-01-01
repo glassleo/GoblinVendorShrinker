@@ -312,6 +312,8 @@ function GVS.CreateList()
 	list:SetScript("OnShow", OnShow)
 	list:SetScript("OnHide", OnHide)
 	list:SetScript("OnEvent", OnEvent)
+	-- The window may be given its width after the list has drawn itself
+	MerchantFrame:HookScript("OnSizeChanged", function() list:QueueDraw() end)
 	list:Show()
 
 	return list
