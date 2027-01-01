@@ -35,7 +35,7 @@ local SIZES = {
 		nameFont = "GameFontNormalSmall2", priceFont = "NumberFontNormal",
 	},
 	large = {
-		count = 7, height = 42, icon = 39, step = 3, nameLines = 3,
+		count = 7, height = 42, icon = 36, step = 3, nameLines = 3,
 		nameFont = "GameFontNormal", priceFont = "NumberFontNormalLarge",
 	},
 }
