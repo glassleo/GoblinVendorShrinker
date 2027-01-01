@@ -370,7 +370,6 @@ local function CreateBox()
 
 	local input = CreateInput(inset)
 	input:SetPoint("CENTER", inset, "TOP", 2, -90)
-	input:SetTextInsets(20, 20, 0, 0) -- the number stays centered beside the reset button
 	box.input = input
 	GVS.Skin("editbox", input)
 
@@ -379,10 +378,11 @@ local function CreateBox()
 	box.more = CreateArrow(inset, "NextPage", function() Step(1) end)
 	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
 
-	-- Back to what the box opened with: one purchase from the vendor. It sits in the field.
-	box.reset = CreateFrame("Button", nil, input)
-	box.reset:SetSize(16, 16)
-	box.reset:SetPoint("RIGHT", -4, 0)
+	-- Back to what the box opened with: one purchase from the vendor. Beyond the arrows,
+	-- which stay centered around the number.
+	box.reset = CreateFrame("Button", nil, inset)
+	box.reset:SetSize(20, 20)
+	box.reset:SetPoint("LEFT", box.more, "RIGHT", 6, 0)
 	box.reset:SetNormalAtlas("common-icon-undo")
 	box.reset:SetHighlightAtlas("common-icon-undo", "ADD")
 	box.reset:SetScript("OnClick", function() SetQuantity(box.price.stack) end)
