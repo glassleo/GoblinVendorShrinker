@@ -278,7 +278,11 @@ end
 
 local function CreateInput(parent)
 	local input = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-	input:SetSize(140, 22)
+	-- Taller than the template's field, for the large number; its border art has to follow
+	input:SetSize(140, 26)
+	for _, piece in ipairs({input.Left, input.Middle, input.Right}) do
+		piece:SetHeight(26)
+	end
 	input:SetAutoFocus(false)
 	input:SetNumeric(true)
 	input:SetMaxLetters(5)
