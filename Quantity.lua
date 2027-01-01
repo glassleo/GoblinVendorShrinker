@@ -468,11 +468,13 @@ function GVS.OpenQuantityBox(row, index)
 	Recount()
 
 	box:ClearAllPoints()
-	-- Level with the row, but never reaching above the vendor window
+	-- Level with the row, but never reaching above or below the vendor window
 	local _, middle = row:GetCenter()
-	local over = middle + HEIGHT / 2 - MerchantFrame:GetTop()
+	local half = HEIGHT / 2
+	local level = math.min(math.max(middle, MerchantFrame:GetBottom() + half),
+		MerchantFrame:GetTop() - half)
 	box:SetPoint("LEFT", row, "RIGHT", MerchantFrame:GetRight() - row:GetRight() + 4,
-		-math.max(over, 0))
+		level - middle)
 	box:Show()
 	GVS.MarkBuying(index)
 	SetQuantity(price.stack)
