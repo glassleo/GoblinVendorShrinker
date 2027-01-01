@@ -301,9 +301,36 @@ function flat.vendor()
 end
 
 
+--[[ Rows as in EllesmereUI's own vendor window ]]
+
+local ellesmereRows = setmetatable({}, {__mode = "k"})
+
+-- Every other line is shaded, and each icon has a border in the item's quality color
+local function EllesmereRow(row)
+	local parent = row:GetParent() or row
+	ellesmereRows[parent] = (ellesmereRows[parent] or 0) + 1
+
+	if ellesmereRows[parent] % 2 == 0 then
+		local stripe = row:CreateTexture(nil, "BACKGROUND", nil, -2)
+		stripe:SetAllPoints()
+		stripe:SetColorTexture(1, 1, 1, 0.035)
+	end
+
+	local highlight = row:GetHighlightTexture()
+	if highlight then
+		highlight:SetTexCoord(0, 1, 0, 1)
+		highlight:SetColorTexture(1, 1, 1, 0.08)
+	end
+
+	row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	row.qualityEdges = Edges(row, row.icon, palette.border)
+end
+
+
 --[[ The bottom of the vendor window, as EllesmereUI lays it out ]]
 
-local FOOTER_SIZE, FOOTER_GAP, FOOTER_LEFT, FOOTER_BOTTOM = 30, 5, 10, 33
+local FOOTER_SIZE, FOOTER_GAP, FOOTER_LEFT, FOOTER_ICON = 30, 5, 10, 23
+local FOOTER_BOTTOM, CURRENCY_BOTTOM = 12, 35 -- higher when the vendor also shows currencies
 local REPAIRS = {
 	"MerchantRepairItemButton", "MerchantRepairAllButton",
 	"MerchantGuildBankRepairButton", "MerchantSellAllJunkButton",
@@ -311,6 +338,7 @@ local REPAIRS = {
 
 local footerShown = false -- only with the EllesmereUI style
 local footerHooked = false
+local footerRule, footerDivider
 
 -- Notes where a region of the game's is, before moving it
 local function NotePlace(region)
@@ -326,25 +354,50 @@ local function NotePlace(region)
 	end)
 end
 
-local function Seat(region, x)
+local function Seat(region, x, bottom)
 	region:ClearAllPoints()
-	region:SetPoint("BOTTOMLEFT", MerchantFrame, "BOTTOMLEFT", x, FOOTER_BOTTOM)
+	region:SetPoint("BOTTOMLEFT", MerchantFrame, "BOTTOMLEFT", x, bottom)
 	region:SetSize(FOOTER_SIZE, FOOTER_SIZE)
 end
 
--- The repair buttons and then the last thing sold, as one row of equal squares
+-- The repair buttons, a divider and the last thing sold, as one row of equal squares
 local function SeatFooter()
-	if not footerShown or MerchantFrame.selectedTab ~= 1 then return end
+	if not footerShown then return end
+
+	local buying = MerchantFrame.selectedTab == 1
+	footerRule:SetShown(buying)
+	footerDivider:SetShown(false)
+	if not buying then return end
+
+	local currencies = MerchantExtraCurrencyInset
+	local bottom = currencies and currencies:IsShown() and CURRENCY_BOTTOM or FOOTER_BOTTOM
+	footerRule:ClearAllPoints()
+	footerRule:SetPoint("BOTTOMLEFT", MerchantFrame, "BOTTOMLEFT", FOOTER_LEFT, bottom + FOOTER_SIZE + 9)
+	footerRule:SetPoint("BOTTOMRIGHT", MerchantFrame, "BOTTOMRIGHT", -FOOTER_LEFT, bottom + FOOTER_SIZE + 9)
 
 	local x = FOOTER_LEFT
 	for _, name in ipairs(REPAIRS) do
 		local button = _G[name]
 		if button and button:IsShown() then
-			Seat(button, x)
+			Seat(button, x, bottom)
 			x = x + FOOTER_SIZE + FOOTER_GAP
 		end
 	end
-	Seat(MerchantBuyBackItem, x + FOOTER_GAP)
+
+	if x > FOOTER_LEFT then
+		footerDivider:SetShown(true)
+		footerDivider:ClearAllPoints()
+		footerDivider:SetPoint("BOTTOMLEFT", MerchantFrame, "BOTTOMLEFT", x, bottom + 3)
+		x = x + FOOTER_GAP + 1
+	end
+	Seat(MerchantBuyBackItem, x, bottom)
+end
+
+local function Line()
+	local line = MerchantFrame:CreateTexture(nil, "ARTWORK")
+	line:SetColorTexture(0.7, 0.7, 0.7, 0.25)
+	Ours(line)
+	return line
 end
 
 local function EllesmereFooter()
@@ -355,6 +408,14 @@ local function EllesmereFooter()
 		if button then
 			NotePlace(button)
 			Fill(button, palette.panel)
+
+			local icon = button.Icon or button.icon
+			if icon then
+				NotePlace(icon)
+				icon:ClearAllPoints()
+				icon:SetPoint("CENTER")
+				icon:SetSize(FOOTER_ICON, FOOTER_ICON)
+			end
 		end
 	end
 
@@ -376,6 +437,10 @@ local function EllesmereFooter()
 	icon:SetPoint("BOTTOMRIGHT", -1, 1)
 	flat.icon(icon, button)
 
+	footerRule, footerDivider = Line(), Line()
+	footerRule:SetHeight(1)
+	footerDivider:SetSize(1, 24)
+
 	noting = false
 
 	footerShown = true
@@ -384,6 +449,7 @@ local function EllesmereFooter()
 		-- The game moves its buttons back whenever it refreshes them
 		hooksecurefunc("MerchantFrame_UpdateRepairButtons", SeatFooter)
 		hooksecurefunc("MerchantFrame_UpdateMerchantInfo", SeatFooter)
+		hooksecurefunc("MerchantFrame_UpdateBuybackInfo", SeatFooter)
 	end
 	SeatFooter()
 end
@@ -405,6 +471,8 @@ function hosts.ellesmere(ready)
 	ellesmereWaiting = function(S)
 		local r, g, b = S.GetAccentColor()
 		palette.accent = {r, g, b}
+		-- What we draw ourselves takes the user's panel color
+		if S.GetPanelColor then palette.panel = {S.GetPanelColor()} end
 		ready({
 			window = function(frame)
 				S.Shell(frame)
@@ -417,7 +485,7 @@ function hosts.ellesmere(ready)
 			close = S.CloseButton,
 			arrow = S.PageButton,
 			icon = function(texture, owner) S.SquareIcon(texture, owner) end,
-		}, (S.GetFont()))
+		}, S.GetFont())
 	end
 
 	if ellesmere then
@@ -530,7 +598,7 @@ end
 
 local painter -- nil until the style is ready
 local waiting = {} -- everything to paint, for styles that are ready late
-local fontPath
+local fontPath, fontOutline
 local fonts = {}
 
 local function Paint(request)
@@ -565,7 +633,7 @@ function GVS.Font(name)
 		local font = _G[own] or CreateFont(own)
 		font:CopyFontObject(_G[name])
 		local _, size, flags = font:GetFont()
-		font:SetFont(fontPath, size, flags)
+		font:SetFont(fontPath, size, fontOutline or flags)
 		fonts[name] = own
 	end
 	return own
@@ -586,7 +654,7 @@ function GVS.LoadStyle(onReady)
 	Revert()
 	generation = generation + 1
 	local loading = generation
-	painter, fontPath = nil, nil
+	painter, fontPath, fontOutline = nil, nil, nil
 	wipe(waiting)
 	wipe(fonts)
 
@@ -600,7 +668,7 @@ function GVS.LoadStyle(onReady)
 	for key, value in pairs(colors) do palette[key] = value end
 	palette.accent = palette.accent or ClassColor()
 
-	local function Ready(functions, font, isOwn)
+	local function Ready(functions, font, outline, isOwn)
 		if loading ~= generation then return end
 
 		painter = {}
@@ -615,8 +683,9 @@ function GVS.LoadStyle(onReady)
 			end
 		end
 
-		fontPath = font
+		fontPath, fontOutline = font, outline
 		if style == "ellesmere" then
+			painter.row = EllesmereRow
 			if not pcall(EllesmereFooter) then noting = false end
 		end
 		for _, request in ipairs(waiting) do Paint(request) end
@@ -625,7 +694,7 @@ function GVS.LoadStyle(onReady)
 
 	local ok, hosted = pcall(hosts[style], Ready)
 	if not (ok and hosted) then
-		Ready({}, palette.font, true)
+		Ready({}, palette.font, nil, true)
 		GVS.Skin("vendor")
 	end
 end

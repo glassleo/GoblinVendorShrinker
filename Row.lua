@@ -97,6 +97,10 @@ function RowMixin:Display(item, costs)
 	self:SetShade(item.unavailable)
 
 	self.icon:SetTexture(item.texture)
+	if self.qualityEdges then
+		local r, g, b = C_Item.GetItemQualityColor(item.quality)
+		for _, edge in ipairs(self.qualityEdges) do edge:SetColorTexture(r, g, b) end
+	end
 	self.icon:SetDesaturated(gray)
 	if item.unusable then
 		local r, g, b = GVS.UnavailableRGB()
