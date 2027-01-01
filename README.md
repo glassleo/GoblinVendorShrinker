@@ -56,8 +56,8 @@ You can find these under **Options > AddOns > Goblin Vendor Shrinker**, or by ty
 - **Money Format:** coin icons, coins without the copper from 1 gold and the silver from 100 gold, or one of two compact text formats.
 - **Large Numbers:** separate thousands with a comma or a space.
 - **Unavailable Items:** the highlight color for items you can't use.
-- **Cosmetics and Heirlooms** (mounts, pets, toys, transmog and heirlooms), **Known Recipes** and **Owned Decor:** show them normally, gray them out or hide them. Hiding known recipes only hides the ones that bind when picked up, so you can still buy the others for someone else.
-- **Grayed Out Look:** gray, faded or both.
+- **Cosmetics and Heirlooms** (mounts, pets, toys, transmog and heirlooms), **Known Recipes** and **Owned Decor:** show them normally, mute them or hide them. Hiding known recipes only hides the ones that bind when picked up, so you can still buy the others for someone else.
+- **Muted Look:** gray, faded or both.
 - **Large Purchases:** when to ask before buying: more than a stack, a number of items (100 by default) or a price in gold, both of which you type in, or other currencies.
 
 ## Issues

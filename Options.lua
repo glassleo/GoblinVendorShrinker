@@ -221,16 +221,16 @@ function GVS.RegisterOptions(onChange)
 	Settings.RegisterInitializer(category,
 		CreateSettingsListSectionHeaderInitializer("Collected Items"))
 
-	local choices = {{"normal", "Show Normally"}, {"gray", "Gray Out"}, {"hide", "Hide"}}
+	local choices = {{"normal", "Show Normally"}, {"gray", "Mute"}, {"hide", "Hide"}}
 	Dropdown("learnedStyle", "Cosmetics and Heirlooms",
 		"Sets what is done with mounts, pets, toys, transmog and heirlooms you have already "
 			.. "collected.", choices)
 	Dropdown("recipeStyle", "Known Recipes",
 		"Sets what is done with recipes you already know. Hide only hides recipes that bind when "
-			.. "picked up. Others can be bought for someone else, and are grayed out.", choices)
+			.. "picked up. Others can be bought for someone else, and are muted.", choices)
 	Dropdown("decorStyle", "Owned Decor",
 		"Sets what is done with house decor you already own.", choices)
-	Dropdown("ownedLook", "Grayed Out Look", "Sets how grayed out items look.", {
+	Dropdown("ownedLook", "Muted Look", "Sets how muted items look.", {
 		{"gray", "Gray"},
 		{"fade", "Faded"},
 		{"fadegray", "Gray and Faded"},
