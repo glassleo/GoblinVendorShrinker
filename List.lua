@@ -320,12 +320,10 @@ function GVS.CreateList()
 
 	list.searchBox = CreateSearchBox(list)
 
-	if GVS.ActiveStyle() == "ellesmere" then
-		GVS.CreateSortButton(list, function()
-			list.offset = 0
-			list:Invalidate()
-		end)
-	end
+	GVS.CreateSortButton(list, list.searchBox, function()
+		list.offset = 0
+		list:Invalidate()
+	end)
 
 	-- Guild Wars 2 names the money at the bottom of its vendor window
 	if GVS.ActiveStyle() == "gw2" then

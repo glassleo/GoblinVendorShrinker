@@ -1,5 +1,4 @@
--- The sort button of the EllesmereUI style. It looks and behaves like the one on
--- EllesmereUI's own vendor window, and with EllesmereUI installed it shares its setting.
+-- The sort button and its menu, which take the look of the chosen style
 local addonName, GVS = ...
 
 local CHOICES = { -- {mode, label}
@@ -15,25 +14,15 @@ local function Localized(text)
 	return EllesmereUI and EllesmereUI.L and EllesmereUI.L(text) or text
 end
 
-local function Settings()
-	if EllesmereUI and EllesmereUIDB then return EllesmereUIDB, "merchantListSort" end
-	return GVS.db, "sort"
-end
-
--- "default" in every other style
 function GVS.SortMode()
-	if GVS.ActiveStyle() ~= "ellesmere" then return "default" end
-
-	local db, key = Settings()
 	for _, choice in ipairs(CHOICES) do
-		if choice[1] == db[key] then return choice[1] end
+		if choice[1] == GVS.db.sort then return choice[1] end
 	end
 	return "default"
 end
 
 local function SetSortMode(mode)
-	local db, key = Settings()
-	db[key] = mode ~= "default" and mode or nil
+	GVS.db.sort = mode ~= "default" and mode or nil
 end
 
 
@@ -94,12 +83,95 @@ function GVS.Sort(indexes)
 end
 
 
+--[[ Our own menu, for a style we draw ourselves ]]
+
+local MENU_WIDTH, LINE_HEIGHT, MENU_PAD = 160, 18, 5
+local menu
+
+local function CreateMenu(palette)
+	local frame = CreateFrame("Frame", nil, UIParent)
+	frame:Hide()
+	frame:SetSize(MENU_WIDTH, #CHOICES * LINE_HEIGHT + 2 * MENU_PAD)
+	frame:SetFrameStrata("FULLSCREEN_DIALOG")
+	frame:SetClampedToScreen(true)
+	frame:EnableMouse(true)
+	frame.palette = palette
+
+	local border = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+	border:SetAllPoints()
+	border:SetColorTexture(unpack(palette.border))
+	local back = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+	back:SetPoint("TOPLEFT", 1, -1)
+	back:SetPoint("BOTTOMRIGHT", -1, 1)
+	back:SetColorTexture(unpack(palette.panel))
+
+	frame.lines = {}
+	for number, choice in ipairs(CHOICES) do
+		local line = CreateFrame("Button", nil, frame)
+		line:SetHeight(LINE_HEIGHT)
+		line:SetPoint("TOPLEFT", 1, -MENU_PAD - (number - 1) * LINE_HEIGHT)
+		line:SetPoint("RIGHT", -1, 0)
+
+		local hover = line:CreateTexture(nil, "HIGHLIGHT")
+		hover:SetAllPoints()
+		hover:SetColorTexture(1, 1, 1, 0.08)
+
+		line.label = line:CreateFontString(nil, "ARTWORK", GVS.Font("GameFontHighlightSmall"))
+		line.label:SetPoint("LEFT", 9, 0)
+		line.label:SetText(choice[2])
+		line.mode = choice[1]
+		line:SetScript("OnClick", function(self)
+			frame:Hide()
+			frame.pick(self.mode)
+		end)
+		frame.lines[number] = line
+	end
+
+	-- A click anywhere else closes it
+	frame:SetScript("OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
+	frame:SetScript("OnHide", function(self) self:UnregisterEvent("GLOBAL_MOUSE_DOWN") end)
+	frame:SetScript("OnEvent", function(self)
+		if not self:IsMouseOver() and not self.owner:IsMouseOver() then self:Hide() end
+	end)
+	return frame
+end
+
+local function ToggleMenu(button, palette, pick)
+	if menu and menu:IsShown() then
+		menu:Hide()
+		return
+	end
+	if not menu or menu.palette ~= palette then menu = CreateMenu(palette) end
+
+	menu.owner, menu.pick = button, pick
+	for _, line in ipairs(menu.lines) do
+		local r, g, b = 1, 1, 1
+		if line.mode == GVS.SortMode() then r, g, b = unpack(palette.accent) end
+		line.label:SetTextColor(r, g, b)
+	end
+	menu:ClearAllPoints()
+	menu:SetPoint("TOPRIGHT", button, "BOTTOMRIGHT", 0, -2)
+	menu:Show()
+end
+
+
 --[[ The button ]]
 
+-- EllesmereUI's own pieces are used when that style is on and it is installed
+local function Ellesmere()
+	return GVS.ActiveStyle() == "ellesmere" and EllesmereUI or nil
+end
+
+-- The icon takes the style's accent color while a sort order is chosen
 local function Paint(button)
 	local r, g, b = 0.65, 0.65, 0.65
-	if GVS.SortMode() ~= "default" and EllesmereUI and EllesmereUI.GetAccentColor then
-		r, g, b = EllesmereUI.GetAccentColor()
+	if GVS.SortMode() ~= "default" then
+		local theirs = Ellesmere()
+		if theirs and theirs.GetAccentColor then
+			r, g, b = theirs.GetAccentColor()
+		else
+			r, g, b = GVS.AccentColor()
+		end
 	end
 	button.Icon:SetVertexColor(r, g, b)
 end
@@ -112,8 +184,9 @@ local function OpenMenu(button, onChange)
 		onChange()
 	end
 
-	if EllesmereUI and EllesmereUI.ShowContextMenu then
-		if EllesmereUI.HideWidgetTooltip then EllesmereUI.HideWidgetTooltip() end
+	local theirs = Ellesmere()
+	if theirs and theirs.ShowContextMenu then
+		if theirs.HideWidgetTooltip then theirs.HideWidgetTooltip() end
 		local choices = {}
 		for number, choice in ipairs(CHOICES) do
 			choices[number] = {
@@ -123,10 +196,17 @@ local function OpenMenu(button, onChange)
 				onClick = function() Pick(choice[1]) end,
 			}
 		end
-		EllesmereUI.ShowContextMenu(button, choices, {below = true, fontKey = "blizzardSkin"})
+		theirs.ShowContextMenu(button, choices, {below = true, fontKey = "blizzardSkin"})
 		return
 	end
 
+	local palette = GVS.OwnPalette()
+	if palette then
+		ToggleMenu(button, palette, Pick)
+		return
+	end
+
+	-- The game's menu, which other interfaces restyle along with the rest of theirs
 	MenuUtil.CreateContextMenu(button, function(_, root)
 		for _, choice in ipairs(CHOICES) do
 			root:CreateRadio(choice[2], function() return GVS.SortMode() == choice[1] end,
@@ -136,26 +216,35 @@ local function OpenMenu(button, onChange)
 end
 
 local function OnEnter(button)
-	if EllesmereUI and EllesmereUI.ShowWidgetTooltip then
-		EllesmereUI.ShowWidgetTooltip(button, Localized("Sort items"))
+	local theirs = Ellesmere()
+	if theirs and theirs.ShowWidgetTooltip then
+		theirs.ShowWidgetTooltip(button, Localized("Sort items"))
 	else
 		GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
 		GameTooltip:SetText("Sort items")
+		GameTooltip:Show()
 	end
 end
 
 local function OnLeave()
-	if EllesmereUI and EllesmereUI.HideWidgetTooltip then EllesmereUI.HideWidgetTooltip() end
+	local theirs = Ellesmere()
+	if theirs and theirs.HideWidgetTooltip then theirs.HideWidgetTooltip() end
 	GameTooltip:Hide()
 end
 
-function GVS.CreateSortButton(parent, onChange)
-	local button = CreateFrame("Button", nil, parent)
+-- `beside` is the search box
+function GVS.CreateSortButton(parent, beside, onChange)
+	local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
 	button:SetSize(22, 22)
-	button:SetPoint("RIGHT", MerchantFrame, "TOPRIGHT", -11, -42)
+	if GVS.ActiveStyle() == "ellesmere" then
+		-- In the corner, where EllesmereUI has it
+		button:SetPoint("RIGHT", MerchantFrame, "TOPRIGHT", -11, -42)
+	else
+		button:SetPoint("LEFT", beside, "RIGHT", 4, 0)
+	end
 
-	button.Icon = button:CreateTexture(nil, "ARTWORK")
-	button.Icon:SetTexture(EllesmereUI and "Interface\\AddOns\\EllesmereUI\\media\\icons\\settings.png"
+	button.Icon = button:CreateTexture(nil, "OVERLAY")
+	button.Icon:SetTexture(Ellesmere() and "Interface\\AddOns\\EllesmereUI\\media\\icons\\settings.png"
 		or "Interface\\Buttons\\UI-OptionsButton")
 	button.Icon:SetSize(14, 14)
 	button.Icon:SetPoint("CENTER")
@@ -163,6 +252,9 @@ function GVS.CreateSortButton(parent, onChange)
 	button:SetScript("OnClick", function(self) OpenMenu(self, onChange) end)
 	button:SetScript("OnEnter", OnEnter)
 	button:SetScript("OnLeave", OnLeave)
+	button:SetScript("OnHide", function()
+		if menu then menu:Hide() end
+	end)
 	GVS.Skin("sortbutton", button)
 	Paint(button)
 	return button

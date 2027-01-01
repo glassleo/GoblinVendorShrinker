@@ -42,7 +42,7 @@ Combine them with `&` (both), `|` (either) and `!` (not).
 
 ## Sorting
 
-With the EllesmereUI style, the button beside the class filter sorts the vendor by name, price, item quality or usable items first.
+The button by the class filter sorts the vendor by name, price, item quality or usable items first. It takes the look of the chosen style.
 
 ## Options
 

@@ -704,9 +704,20 @@ end
 --[[ Putting it together ]]
 
 local painter -- nil until the style is ready
+local ownDrawing = false
 local waiting = {} -- everything to paint, for styles that are ready late
 local fontPath, fontOutline
 local fonts = {}
+
+-- The colors of a style we draw ourselves, or nil when the game or another interface does
+function GVS.OwnPalette()
+	return ownDrawing and palette or nil
+end
+
+function GVS.AccentColor()
+	if palette then return unpack(palette.accent) end
+	return 1, 0.82, 0 -- the game's gold
+end
 
 local function Paint(request)
 	local kind, first, second = unpack(request)
@@ -773,6 +784,7 @@ function GVS.LoadStyle(onReady)
 	generation = generation + 1
 	local loading = generation
 	painter, fontPath, fontOutline = nil, nil, nil
+	ownDrawing = false
 	wipe(waiting)
 	wipe(fonts)
 
@@ -802,9 +814,10 @@ function GVS.LoadStyle(onReady)
 		end
 
 		fontPath, fontOutline = font, outline
+		ownDrawing = isOwn and true or false
+		painter.sortbutton = painter.sortbutton or painter.button
 		if style == "ellesmere" then
 			painter.row = EllesmereRow
-			painter.sortbutton = painter.sortbutton or flat.button
 			local skin = painter.scrollbar
 			painter.scrollbar = function(bar)
 				skin(bar)
