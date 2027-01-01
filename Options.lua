@@ -39,6 +39,13 @@ local function CreatePreview()
 	box:SetWidth(ROW_WIDTH + PADDING * 2)
 	GVS.Skin("panel", box)
 
+	-- The same background as the vendor window has
+	if not GVS.UsesEllesmere() then
+		local art = box:CreateTexture(nil, "BACKGROUND", nil, 1)
+		art:SetAllPoints()
+		art:SetAtlas("character-panel-background")
+	end
+
 	local rows = {}
 	for number in ipairs(SAMPLES) do
 		rows[number] = GVS.CreateRow(box, false)
@@ -75,6 +82,28 @@ local function AddPreview(category)
 	local element = Settings.CreateElementInitializer(
 		"GoblinVendorShrinkerPreviewTemplate", {name = "Preview"})
 	local holder
+	local nudgeX, nudgeY = 0, 0
+
+	local function Place()
+		preview:ClearAllPoints()
+		preview:SetPoint("TOPLEFT", holder, "TOP", -46 + nudgeX, nudgeY)
+	end
+
+	-- The settings list scrolls to places between the screen's pixels, which leaves thin
+	-- borders uneven, so the preview is moved onto whole ones
+	preview:SetScript("OnUpdate", function(self)
+		local center, top = holder and holder:GetCenter(), holder and holder:GetTop()
+		if not center or not top then return end
+
+		local pixel = 768 / select(2, GetPhysicalScreenSize()) / self:GetEffectiveScale()
+		local x, y = center - 46, top
+		local newX = math.floor(x / pixel + 0.5) * pixel - x
+		local newY = math.floor(y / pixel + 0.5) * pixel - y
+		if math.abs(newX - nudgeX) > 0.001 or math.abs(newY - nudgeY) > 0.001 then
+			nudgeX, nudgeY = newX, newY
+			Place()
+		end
+	end)
 
 	function element:GetExtent()
 		return preview:GetHeight()
@@ -83,8 +112,7 @@ local function AddPreview(category)
 	function element:InitFrame(frame)
 		holder = frame
 		preview:SetParent(holder)
-		preview:ClearAllPoints()
-		preview:SetPoint("TOPLEFT", holder, "TOP", -46, 0)
+		Place()
 		preview:Show()
 		preview:Update()
 	end
