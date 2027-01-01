@@ -167,11 +167,7 @@ local function SetQuantity(quantity, keepText)
 
 	local changed = box.quantity ~= math.min(box.price.stack, most)
 	box.reset:SetEnabled(changed)
-	if changed then
-		box.reset.icon:SetVertexColor(1, 0.82, 0)
-	else
-		box.reset.icon:SetVertexColor(0.5, 0.5, 0.5)
-	end
+	box.reset:SetAlpha(changed and 1 or 0.4)
 
 	-- The buttons say what they will do
 	box.stack:SetText(stackable and GVS.Number(box.maxStack) or "Stack")
@@ -255,50 +251,14 @@ local function CreateButton(parent, text, width, onClick)
 	return button
 end
 
--- A text button drawn like the page arrows beside it. The square face of the arrow art is
--- cut in three: its two ends, and a strip with no arrow on it that stretches between them.
-local function CreateSquareButton(parent, text, width, onClick)
+-- The smaller buttons under the field. In the Blizzard look they are the game's quiet silver
+-- buttons, so that the gold arrows and the red Buy button stand out.
+local function CreateQuietButton(parent, text, width, onClick)
 	if GVS.UsesEllesmere() then return CreateButton(parent, text, width, onClick) end
 
-	local button = CreateFrame("Button", nil, parent)
-	button:SetSize(width, 26)
-	button:SetNormalFontObject("GameFontNormalSmall")
-	button:SetHighlightFontObject("GameFontHighlightSmall")
-	button:SetDisabledFontObject("GameFontDisableSmall")
-	button:SetPushedTextOffset(1, -1)
+	local button = CreateFrame("Button", nil, parent, "UIMenuButtonStretchTemplate")
+	button:SetSize(width, 22)
 	button:SetText(text)
-
-	local left = button:CreateTexture(nil, "BACKGROUND")
-	local middle = button:CreateTexture(nil, "BACKGROUND")
-	local right = button:CreateTexture(nil, "BACKGROUND")
-	local cap = 9 * 26 / 32 -- nine of the art's 32 pixels, at the arrows' size
-	left:SetSize(cap, 26)
-	left:SetPoint("LEFT")
-	left:SetTexCoord(0, 9 / 32, 0, 1)
-	right:SetSize(cap, 26)
-	right:SetPoint("RIGHT")
-	right:SetTexCoord(23 / 32, 1, 0, 1)
-	middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
-	middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
-	middle:SetTexCoord(9 / 32, 10 / 32, 0, 1)
-
-	local down = false
-	local function Paint()
-		local state = not button:IsEnabled() and "Disabled" or down and "Down" or "Up"
-		for _, piece in ipairs({left, middle, right}) do
-			piece:SetTexture(ARROW .. "NextPage-" .. state)
-		end
-		-- An icon goes down with the face, like the text does
-		if button.icon then button.icon:SetPoint("CENTER", down and 1 or 0, down and -1 or 0) end
-	end
-	button:SetScript("OnMouseDown", function() down = true; Paint() end)
-	button:SetScript("OnMouseUp", function() down = false; Paint() end)
-	button:SetScript("OnEnable", Paint)
-	button:SetScript("OnDisable", Paint)
-	button:SetScript("OnShow", function() down = false; Paint() end)
-	Paint()
-
-	button:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
 	button:SetScript("OnClick", onClick)
 	return button
 end
@@ -428,7 +388,7 @@ local function CreateBox()
 	box.more = CreateArrow(inset, "NextPage", function() Step(1) end)
 	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
 
-	box.stack = CreateSquareButton(inset, "Stack", 80, function(_, button)
+	box.stack = CreateQuietButton(inset, "Stack", 80, function(_, button)
 		if IsShiftKeyDown() then
 			local step = StackStep()
 			SetQuantity(box.quantity + (button == "RightButton" and -step or step))
@@ -442,20 +402,19 @@ local function CreateBox()
 	box.stack:SetScript("OnEnter", ShowStackHelp)
 	box.stack:SetScript("OnLeave", GameTooltip_Hide)
 
-	box.max = CreateSquareButton(inset, "Maximum", 80, function() SetQuantity(Limit()) end)
+	box.max = CreateQuietButton(inset, "Maximum", 80, function() SetQuantity(Limit()) end)
 	box.max:SetPoint("LEFT", inset, "TOP", 22, -118)
 	box.max:SetScript("OnEnter", ShowMaxHelp)
 	box.max:SetScript("OnLeave", GameTooltip_Hide)
 
 	-- Back to what the box opened with, one purchase from the vendor. It sits between
 	-- the Stack and Maximum buttons.
-	box.reset = CreateSquareButton(inset, "", 26, function() SetQuantity(box.price.stack) end)
+	box.reset = CreateFrame("Button", nil, inset)
+	box.reset:SetSize(20, 20)
 	box.reset:SetPoint("CENTER", inset, "TOP", 0, -118)
-	box.reset.icon = box.reset:CreateTexture(nil, "OVERLAY")
-	box.reset.icon:SetSize(14, 14)
-	box.reset.icon:SetPoint("CENTER")
-	box.reset.icon:SetAtlas("common-icon-undo")
-	box.reset.icon:SetDesaturated(true) -- so that it takes the gold of the arrows
+	box.reset:SetNormalAtlas("common-icon-undo")
+	box.reset:SetHighlightAtlas("common-icon-undo", "ADD")
+	box.reset:SetScript("OnClick", function() SetQuantity(box.price.stack) end)
 	box.reset:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetText("Reset Quantity")
@@ -477,7 +436,7 @@ local function CreateBox()
 
 	GVS.Skin("arrow", box.less, "<")
 	GVS.Skin("arrow", box.more, ">")
-	for _, button in ipairs({box.stack, box.max, box.reset, box.buy}) do
+	for _, button in ipairs({box.stack, box.max, box.buy}) do
 		GVS.Skin("button", button)
 	end
 
