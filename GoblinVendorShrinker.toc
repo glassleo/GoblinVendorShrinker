@@ -5,7 +5,7 @@
 ## Author: Leo
 ## Version: 1.0.0
 ## SavedVariables: GoblinVendorShrinkerDB
-## OptionalDeps: EllesmereUI, GW2_UI
+## OptionalDeps: EllesmereUI, GW2_UI, Masque
 ## IconTexture: Interface\AddOns\GoblinVendorShrinker\icon.png
 
 ## Category: Inventory
@@ -22,6 +22,7 @@
 
 Settings.lua
 Themes.lua
+Masque.lua
 Money.lua
 Items.lua
 Search.lua

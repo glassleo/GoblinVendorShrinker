@@ -200,6 +200,18 @@ function GVS.RegisterOptions(onChange)
 
 	Settings.RegisterInitializer(category, CreateSettingsListSectionHeaderInitializer("Appearance"))
 
+	if GVS.HasMasque() then
+		local masque = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_masque",
+			"masque", GVS.db, Settings.VarType.Boolean, "Use Masque", GVS.defaults.masque)
+		masque:SetValueChangedCallback(function()
+			Changed()
+			GVS.MasqueChanged()
+		end)
+		Settings.CreateCheckbox(category, masque,
+			"Skins the item icons and the vendor's buttons with Masque. The skin is chosen in "
+				.. "Masque's own options.")
+	end
+
 	Dropdown("size", "Size", "Sets the size of the rows in the vendor list.",
 		{{"small", "Small"}, {"medium", "Medium"}, {"large", "Large"}})
 

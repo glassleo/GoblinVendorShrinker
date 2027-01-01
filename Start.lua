@@ -6,6 +6,7 @@ local function Start()
 		if list then list:ApplySettings() end
 	end)
 	GVS.TidyVendorWindow()
+	GVS.SkinVendorButtons()
 
 	list = GVS.CreateList()
 	GVS.CreateBuybackList()

@@ -68,10 +68,35 @@ function RowMixin:SetCosts(costs)
 	return leftmost
 end
 
+-- Masque skins buttons, so with it the icon sits in a button of its own
+function RowMixin:SetIconButton(on)
+	if on and not self.iconButton then
+		local button = CreateFrame("Button", nil, self)
+		button:EnableMouse(false)
+		button:SetPoint("LEFT", 2, 0)
+		button:SetSize(self.size.icon, self.size.icon)
+		button.icon = button:CreateTexture(nil, "BORDER")
+		button.icon:SetAllPoints()
+		self.iconButton = button
+		GVS.MasqueAdd(button, {Icon = button.icon})
+	end
+
+	local button = self.iconButton
+	if button then button:SetShown(on) end
+	self.plainIcon:SetShown(not on)
+	self.icon = on and button.icon or self.plainIcon
+	self.iconSpace = on and button or self.plainIcon
+end
+
 function RowMixin:SetSizing(size)
 	self.size = size
 	self:SetHeight(size.height)
-	self.icon:SetSize(size.icon, size.icon)
+	self:SetIconButton(GVS.UsesMasque())
+	if self.iconButton then
+		self.iconButton:SetSize(size.icon, size.icon)
+		GVS.MasqueResize(self.iconButton)
+	end
+	self.plainIcon:SetSize(size.icon, size.icon)
 	self.label:SetFontObject(GVS.Font(size.nameFont))
 	self.label:SetMaxLines(size.nameLines)
 	self.priceFrame:SetFont(GVS.Font(size.priceFont))
@@ -99,7 +124,10 @@ function RowMixin:Display(item, costs)
 	self.icon:SetTexture(item.texture)
 	if self.qualityEdges then
 		local r, g, b = C_Item.GetItemQualityColor(item.quality)
-		for _, edge in ipairs(self.qualityEdges) do edge:SetColorTexture(r, g, b) end
+		for _, edge in ipairs(self.qualityEdges) do
+			edge:SetColorTexture(r, g, b)
+			edge:SetShown(self.icon == self.plainIcon) -- Masque's skin has a border of its own
+		end
 	end
 	self.icon:SetDesaturated(gray)
 	if item.unusable then
@@ -124,7 +152,7 @@ function RowMixin:Display(item, costs)
 
 	-- The name ends where the price begins, so a long one wraps
 	self.label:ClearAllPoints()
-	self.label:SetPoint("LEFT", self.icon, "RIGHT", GAP, 0)
+	self.label:SetPoint("LEFT", self.iconSpace or self.icon, "RIGHT", GAP, 0)
 	self.label:SetPoint("RIGHT", costEdge, "LEFT", -GAP, 0)
 end
 
@@ -182,6 +210,7 @@ function GVS.CreateRow(parent, interactive)
 
 	row.icon = row:CreateTexture(nil, "BORDER")
 	row.icon:SetPoint("LEFT", 2, 0)
+	row.plainIcon = row.icon
 
 	row.label = row:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
 	row.label:SetJustifyH("LEFT")

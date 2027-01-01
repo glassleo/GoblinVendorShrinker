@@ -207,6 +207,11 @@ local function CreateSold(button)
 	art.undo = art:CreateTexture(nil, "OVERLAY")
 	art.undo:SetAtlas("common-icon-undo")
 	art.edges = Edges(art, art, palette.border)
+	if GVS.UsesMasque() then
+		GVS.MasqueAdd(art, {Icon = art.icon})
+		back:SetAlpha(0)
+		for _, edge in ipairs(art.edges) do edge:SetAlpha(0) end
+	end
 	return art
 end
 
@@ -272,7 +277,7 @@ local function EllesmereFooter()
 	for _, name in ipairs(REPAIRS) do
 		local button = _G[name]
 		if button then
-			Fill(button, palette.panel)
+			if not GVS.UsesMasque() then Fill(button, palette.panel) end
 
 			local icon = button.Icon or button.icon
 			if icon then
