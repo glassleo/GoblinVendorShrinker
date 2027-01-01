@@ -333,6 +333,14 @@ local function EllesmereScrollBar(bar)
 	if not bar.Track then return end
 
 	for _, part in ipairs({bar.Back, bar.Forward, bar.Track}) do Strip(part) end
+
+	local groove = bar.Track:CreateTexture(nil, "BACKGROUND")
+	groove:SetPoint("TOP")
+	groove:SetPoint("BOTTOM")
+	groove:SetWidth(4)
+	groove:SetColorTexture(1, 1, 1, 0.06)
+	Ours(groove)
+
 	local thumb = bar.Track.Thumb
 	if thumb then
 		Strip(thumb)
