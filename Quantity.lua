@@ -170,7 +170,7 @@ local function SetQuantity(quantity, keepText)
 	box.reset:SetAlpha(changed and 1 or 0.4)
 
 	-- The buttons say what they will do
-	box.stack:SetText(stackable and "Stack (" .. GVS.Number(box.maxStack) .. ")" or "Stack")
+	box.stack:SetText(stackable and GVS.Number(box.maxStack) or "Stack")
 	box.buy:SetText(box.quantity > 0 and "Buy " .. GVS.Number(box.quantity) or "Buy")
 	ShowPrices()
 end
@@ -375,18 +375,18 @@ local function CreateBox()
 	box.more = CreateArrow(inset, "NextPage", function() Step(1) end)
 	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
 
-	box.stack = CreateButton(inset, "Stack", 86, function(_, button)
+	box.stack = CreateButton(inset, "Stack", 80, function(_, button)
 		local step = StackStep()
 		SetQuantity(box.quantity + (button == "RightButton" and -step or step))
 		ShowStackHelp(box.stack)
 	end)
 	box.stack:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	box.stack:SetPoint("RIGHT", inset, "TOP", -14, -118)
+	box.stack:SetPoint("RIGHT", inset, "TOP", -22, -118)
 	box.stack:SetScript("OnEnter", ShowStackHelp)
 	box.stack:SetScript("OnLeave", GameTooltip_Hide)
 
-	box.max = CreateButton(inset, "Maximum", 86, function() SetQuantity(Limit()) end)
-	box.max:SetPoint("LEFT", inset, "TOP", 14, -118)
+	box.max = CreateButton(inset, "Maximum", 80, function() SetQuantity(Limit()) end)
+	box.max:SetPoint("LEFT", inset, "TOP", 22, -118)
 	box.max:SetScript("OnEnter", ShowMaxHelp)
 	box.max:SetScript("OnLeave", GameTooltip_Hide)
 
