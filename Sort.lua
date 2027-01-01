@@ -1,17 +1,23 @@
 -- The sort button and its menu
 local addonName, GVS = ...
 
-local CHOICES = { -- {mode, label}
+local CHOICES = { -- {mode, label, detail in yellow}
 	{"default", "Default"},
-	{"name", "Name (A-Z)"},
-	{"priceAsc", "Price (Low to High)"},
-	{"priceDesc", "Price (High to Low)"},
+	{"name", "Name", "A-Z"},
+	{"priceAsc", "Price", "Low to High"},
+	{"priceDesc", "Price", "High to Low"},
 	{"quality", "Item Quality"},
 	{"usable", "Usable First"},
 }
 
 local function Localized(text)
 	return EllesmereUI and EllesmereUI.L and EllesmereUI.L(text) or text
+end
+
+local function Text(choice)
+	local text, detail = Localized(choice[2]), choice[3]
+	if detail then text = text .. "  |cffffd100" .. Localized(detail) .. "|r" end
+	return text
 end
 
 function GVS.SortMode()
@@ -115,7 +121,7 @@ local function OpenEllesmereMenu(button, onChange)
 	local choices = {}
 	for number, choice in ipairs(CHOICES) do
 		choices[number] = {
-			text = Localized(choice[2]),
+			text = Text(choice),
 			noLoc = true,
 			isActive = choice[1] == GVS.SortMode(),
 			onClick = function() Pick(button, choice[1], onChange) end,
@@ -177,7 +183,7 @@ function GVS.CreateSortButton(parent, onChange)
 	else
 		button:SetupMenu(function(_, root)
 			for _, choice in ipairs(CHOICES) do
-				root:CreateRadio(choice[2], function() return GVS.SortMode() == choice[1] end,
+				root:CreateRadio(Text(choice), function() return GVS.SortMode() == choice[1] end,
 					function() Pick(button, choice[1], onChange) end)
 			end
 		end)
