@@ -198,6 +198,55 @@ local PLAYER_EVENTS = {
 	"HOUSING_STORAGE_UPDATED", "HOUSE_DECOR_ADDED_TO_CHEST",
 }
 
+--[[ Vendor windows that other addons have widened ]]
+
+-- GW2 UI, for one, shows twice as many of the game's item slots in a window twice as wide.
+-- The list replaces those slots, so on the tab for buying they are hidden and the window
+-- gets its usual width back. The buyback tab is left as the other addon wants it.
+local fitting = false
+local wideWidth
+
+local function FitBuyTab()
+	local slots = MERCHANT_ITEMS_PER_PAGE or 10
+	if slots <= 10 or MerchantFrame.selectedTab ~= 1 then return end
+
+	-- The first ten are hidden along with the eleventh
+	for number = 11, slots do
+		local item = _G["MerchantItem" .. number]
+		if item then item:Hide() end
+	end
+
+	local usual = MerchantFrame.gwHeader and 360 or 336
+	if MerchantFrame:GetWidth() > usual then
+		wideWidth = MerchantFrame:GetWidth()
+		MerchantFrame:SetWidth(usual)
+	end
+end
+
+local function RestoreBuybackTab()
+	if not wideWidth then return end
+
+	MerchantFrame:SetWidth(wideWidth)
+	-- GW2 UI centers its three buyback columns by the width, which was still narrow then
+	if C_AddOns.IsAddOnLoaded("GW2_UI") then
+		MerchantItem1:ClearAllPoints()
+		MerchantItem1:SetPoint("TOPLEFT", MerchantFrame, "TOPLEFT",
+			(wideWidth - 3 * MerchantItem1:GetWidth() - 100) / 2, -105)
+	end
+end
+
+-- Waits until a frame after the vendor first opens, so that our hooks run after the others'
+local function FitWindow()
+	if fitting then return end
+	fitting = true
+
+	C_Timer.After(0, function()
+		hooksecurefunc("MerchantFrame_UpdateMerchantInfo", FitBuyTab)
+		hooksecurefunc("MerchantFrame_UpdateBuybackInfo", RestoreBuybackTab)
+		FitBuyTab()
+	end)
+end
+
 local function OnShow(list)
 	list:RegisterEvent("MERCHANT_UPDATE")
 	list:RegisterEvent("MERCHANT_FILTER_ITEM_UPDATE")
@@ -212,6 +261,9 @@ local function OnShow(list)
 	list.query = ""
 	list.stale = true
 	list:Draw()
+	-- And again on the next frame, when the window has its final width
+	FitWindow()
+	list:QueueDraw()
 end
 
 local function OnHide(list)
