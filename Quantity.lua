@@ -1,7 +1,7 @@
 -- The box for buying any number of an item, and asking first when that is a lot
 local addonName, GVS = ...
 
-local WIDTH, HEIGHT = 272, 260
+local WIDTH, HEIGHT = 272, 282
 local MARGIN = 12 -- at the sides of what is in the window
 local ARROW = "Interface\\Buttons\\UI-SpellbookIcon-"
 local NO_LIMIT = 10000 -- when nothing else limits the number
@@ -134,6 +134,17 @@ local function ShowPrice(line, money, costs)
 	GVS.LayOutCosts(line, costs) -- other currencies go to the left of the gold
 end
 
+-- "2 × 20 + 5" is two stacks of twenty and five more. Items that don't stack get a dash.
+local function StackCount(quantity, size)
+	if size <= 1 then return "-" end
+
+	local full, rest = math.floor(quantity / size), quantity % size
+	if full == 0 then return GVS.Number(rest) .. " of " .. GVS.Number(size) end
+
+	local text = GVS.Number(full) .. " × " .. GVS.Number(size)
+	return rest > 0 and text .. " + " .. GVS.Number(rest) or text
+end
+
 local function ShowPrices()
 	local unit, total = {}, {}
 	for slot, cost in ipairs(box.price.costs) do
@@ -144,6 +155,7 @@ local function ShowPrices()
 
 	-- The vendor's own price, which may be for several
 	local stack = box.price.stack
+	box.stacks.count:SetText(StackCount(box.quantity, box.maxStack))
 	box.unit.label:SetText(stack > 1 and "Price per " .. GVS.Number(stack) or "Unit Price")
 	ShowPrice(box.unit, box.price.money, unit)
 	ShowPrice(box.total, Total(box.price.money, box.quantity), total)
@@ -415,11 +427,17 @@ local function CreateBox()
 	line:SetPoint("RIGHT", inset, "TOPRIGHT", -MARGIN, -138)
 	line:SetColorTexture(1, 1, 1, 0.15)
 
-	box.unit = CreatePriceLine(inset, "Unit Price", -154)
-	box.total = CreatePriceLine(inset, "Total Price", -176)
+	-- How many stacks the quantity comes to, on the receipt's first line
+	box.stacks = CreatePriceLine(inset, "Stacks", -154)
+	box.stacks.priceFrame:Hide()
+	box.stacks.count = box.stacks:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	box.stacks.count:SetPoint("RIGHT", -4, 0)
+
+	box.unit = CreatePriceLine(inset, "Unit Price", -176)
+	box.total = CreatePriceLine(inset, "Total Price", -198)
 
 	box.buy = CreateButton(inset, "Buy", WIDTH - 15 - 2 * MARGIN, Buy)
-	box.buy:SetPoint("CENTER", inset, "TOP", 0, -206)
+	box.buy:SetPoint("CENTER", inset, "TOP", 0, -228)
 
 	GVS.Skin("arrow", box.less, "<")
 	GVS.Skin("arrow", box.more, ">")
