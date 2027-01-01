@@ -21,6 +21,31 @@ local function ClassColor()
 end
 
 -- Colors for when we draw a style ourselves
+-- The first time the addon is loaded, take on the look of the interface that is installed.
+-- Whole interfaces come before Aurora, which only restyles Blizzard's windows.
+local INSTALLED = {
+	{"ellesmere", function() return EllesmereUI ~= nil end},
+	{"elvui", function() return ElvUI ~= nil end},
+	{"gw2", function() return C_AddOns.IsAddOnLoaded("GW2_UI") end},
+	{"ndui", function() return NDui ~= nil end},
+	{"aurora", function() return Aurora ~= nil end},
+}
+
+function GVS.MatchInstalledStyle()
+	if GVS.db.styleMatched then return end
+	GVS.db.styleMatched = true
+
+	-- Leave a style that has already been picked
+	if rawget(GVS.db, "style") then return end
+
+	for _, interface in ipairs(INSTALLED) do
+		if interface[2]() then
+			GVS.db.style = interface[1]
+			return
+		end
+	end
+end
+
 local PALETTES = {
 	ellesmere = {
 		back = {0.069, 0.058, 0.047, 0.95}, panel = {0.11, 0.10, 0.09, 1},
