@@ -242,16 +242,6 @@ local function ShowMaxHelp(button)
 	GameTooltip:Show()
 end
 
-local function ShowStackHelp(button)
-	if not box.maxStack then return end
-
-	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-	GameTooltip:AddDoubleLine("Click to set", Number(box.maxStack))
-	GameTooltip:AddDoubleLine("Shift-Click to add", Number(box.maxStack))
-	GameTooltip:AddDoubleLine("Shift-Right Click to remove", Number(box.maxStack))
-	GameTooltip:Show()
-end
-
 local function CreateButton(parent, text, width, onClick)
 	local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
 	button:SetSize(width, 22)
@@ -407,12 +397,9 @@ local function CreateBox()
 		elseif button == "LeftButton" then
 			SetQuantity(box.maxStack)
 		end
-		ShowStackHelp(box.stack)
 	end)
 	box.stack:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	box.stack:SetPoint("RIGHT", inset, "TOP", -22, -118)
-	box.stack:SetScript("OnEnter", ShowStackHelp)
-	box.stack:SetScript("OnLeave", GameTooltip_Hide)
 
 	box.max = CreateQuietButton(inset, "Maximum", 80, function() SetQuantity(Limit()) end)
 	box.max:SetPoint("LEFT", inset, "TOP", 22, -118)
