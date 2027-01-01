@@ -97,7 +97,12 @@ function RowMixin:SetSizing(size)
 	self:SetHeight(size.height)
 	self:SetIconButton(GVS.UsesMasque())
 	if self.iconButton then
-		self.iconButton:SetSize(size.icon, size.icon)
+		local icon = size.icon
+		-- A skin's frame takes some of the room, so the player may give the icon more
+		if GVS.db.masqueLarge then
+			icon = math.min(math.floor(icon * 1.15 + 0.5), size.height - 2)
+		end
+		self.iconButton:SetSize(icon, icon)
 		GVS.MasqueResize(self.iconButton)
 	end
 	self.plainIcon:SetSize(size.icon, size.icon)
@@ -244,7 +249,7 @@ local function CreateFlash(row)
 		local fade = group:CreateAnimation("Alpha")
 		fade:SetFromAlpha(piece:GetAlpha())
 		fade:SetToAlpha(0)
-		fade:SetDuration(0.3)
+		fade:SetDuration(0.25)
 		group:SetScript("OnFinished", function() piece:Hide() end)
 		piece.fade = group
 	end
