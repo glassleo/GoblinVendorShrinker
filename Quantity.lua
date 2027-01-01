@@ -448,7 +448,9 @@ function GVS.OpenQuantityBox(row, index)
 	box.header.name:SetText("|c" .. hex .. box.name .. "|r")
 	box.header.item.Icon:SetTexture(info.texture)
 	box.header.item.IconBorder:SetDesaturated(true)
-	box.header.item.IconBorder:SetVertexColor(C_Item.GetItemQualityColor(quality or 1))
+	-- The game's function returns a fourth value, which is no alpha
+	local r, g, b = C_Item.GetItemQualityColor(quality or 1)
+	box.header.item.IconBorder:SetVertexColor(r, g, b)
 	box.header.item.IconBorder:Show()
 	Recount()
 
