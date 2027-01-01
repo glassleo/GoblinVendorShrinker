@@ -134,15 +134,18 @@ local function ShowPrice(line, money, costs)
 	GVS.LayOutCosts(line, costs) -- other currencies go to the left of the gold
 end
 
--- "2 × 20 + 5" is two stacks of twenty and five more. Items that don't stack get a dash.
+-- The quantity in stacks, to two decimals: 5 of a stack of 20 is 0.25. Items that don't
+-- stack get a dash.
 local function StackCount(quantity, size)
 	if size <= 1 then return "-" end
 
-	local full, rest = math.floor(quantity / size), quantity % size
-	if full == 0 then return GVS.Number(rest) .. " of " .. GVS.Number(size) end
+	local hundredths = math.floor(quantity * 100 / size + 0.5)
+	if quantity > 0 then hundredths = math.max(hundredths, 1) end -- never "0" for something
 
-	local text = GVS.Number(full) .. " × " .. GVS.Number(size)
-	return rest > 0 and text .. " + " .. GVS.Number(rest) or text
+	local text = GVS.Number(math.floor(hundredths / 100))
+	local part = hundredths % 100
+	if part == 0 then return text end
+	return text .. "." .. (string.format("%02d", part):gsub("0$", ""))
 end
 
 local function ShowPrices()
