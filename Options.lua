@@ -172,6 +172,27 @@ local function AddLimit(category, register, limit)
 	value:SetValueChangedCallback(Changed)
 end
 
+-- A red note to the right of a row's checkbox. The settings list hands the same frames to
+-- different rows, so it is taken away again with the row.
+local function AddWarning(row, text)
+	local label
+
+	hooksecurefunc(row, "InitFrame", function(_, frame)
+		if not label then
+			label = frame:CreateFontString(nil, "ARTWORK", "GameFontRedSmall")
+			label:SetText(text)
+		end
+		label:SetParent(frame)
+		label:ClearAllPoints()
+		label:SetPoint("LEFT", frame.Checkbox, "RIGHT", 6, 0)
+		label:Show()
+	end)
+
+	hooksecurefunc(row, "Resetter", function()
+		if label then label:Hide() end
+	end)
+end
+
 function GVS.RegisterOptions(onChange)
 	local category, layout = Settings.RegisterVerticalLayoutCategory(GVS.TITLE)
 	local updatePreview
@@ -215,7 +236,10 @@ function GVS.RegisterOptions(onChange)
 		or "Masque is not installed or not enabled, so this can't be turned on.\n\nMasque is "
 			.. "an addon that changes how buttons and icons look, so that the skin you pick "
 			.. "there is used by all of your addons. Install and enable it to use this option.")
-	if not has then checkbox:AddModifyPredicate(function() return false end) end
+	if not has then
+		checkbox:AddModifyPredicate(function() return false end)
+		AddWarning(checkbox, "Masque is not installed")
+	end
 
 	local border = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_qualityBorder",
 		"qualityBorder", GVS.db, Settings.VarType.Boolean, "Quality Borders",
