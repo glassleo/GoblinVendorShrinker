@@ -57,7 +57,7 @@ You can find these under **Options > AddOns > Goblin Vendor Shrinker**, or by ty
 - **Large Numbers:** separate thousands with a comma or a space.
 - **Unavailable Items:** the highlight color for items you can't use.
 - **Collected Cosmetics** (mounts, pets, toys and transmog, plus recipes and heirlooms) and **Owned Decor:** show them normally, gray them out, fade them out, both, or hide them.
-- **Large Purchases:** when to ask before buying: more than a stack, a number of items, a gold price, or other currencies.
+- **Large Purchases:** when to ask before buying: more than a stack, a number of items (100 by default), a price in gold that you type in, or other currencies.
 
 ## Issues
 

@@ -95,6 +95,71 @@ local function AddPreview(category)
 	return Update
 end
 
+local GOLD = 10000 -- copper
+
+-- "Price Over": whether to ask, and from how much gold
+local function AddPriceLimit(category, register)
+	local enabled = register("confirmPrice", "Price Over", Settings.VarType.Boolean)
+	local amount = register("confirmMoney", "Price Over Amount", Settings.VarType.Number)
+	local element = Settings.CreateElementInitializer("GoblinVendorShrinkerMoneyTemplate", {
+		name = "Price Over",
+		tooltip = "Asks for confirmation when the price is higher than this amount of gold.",
+	})
+	local row
+
+	local function Show()
+		local on = GVS.db.confirmPrice
+		row.check:SetChecked(on)
+		row.input:SetEnabled(on)
+		row.input:SetTextColor(on and 1 or 0.5, on and 1 or 0.5, on and 1 or 0.5)
+		row.input:SetText(tostring(math.floor(GVS.db.confirmMoney / GOLD)))
+	end
+
+	local function Build(frame)
+		frame.check = CreateFrame("CheckButton", nil, frame, "SettingsCheckboxTemplate")
+		frame.check:SetPoint("LEFT", frame, "CENTER", -80, 0)
+		frame.check:SetScript("OnClick", function(self)
+			enabled:SetValue(self:GetChecked() and true or false)
+		end)
+
+		local input = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
+		input:SetSize(80, 22)
+		input:SetPoint("LEFT", frame.check, "RIGHT", 12, 0)
+		input:SetAutoFocus(false)
+		input:SetNumeric(true)
+		input:SetMaxLetters(8)
+		input:SetScript("OnTextChanged", function(self, userInput)
+			local gold = userInput and tonumber(self:GetText())
+			if gold then amount:SetValue(gold * GOLD) end
+		end)
+		input:SetScript("OnEnterPressed", input.ClearFocus)
+		input:SetScript("OnEscapePressed", input.ClearFocus)
+		-- A field left empty goes back to the last amount
+		input:SetScript("OnEditFocusLost", Show)
+		frame.input = input
+
+		local unit = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		unit:SetPoint("LEFT", input, "RIGHT", 6, 0)
+		unit:SetText("Gold")
+	end
+
+	function element:InitFrame(frame)
+		frame:Init(self) -- the label and tooltip, as on the game's own rows
+		row = frame
+		if not frame.check then Build(frame) end
+		Show()
+	end
+
+	Settings.RegisterInitializer(category, element)
+
+	-- The Defaults button changes the settings without going through the row
+	local function Changed()
+		if row and not row.input:HasFocus() then Show() end
+	end
+	enabled:SetValueChangedCallback(Changed)
+	amount:SetValueChangedCallback(Changed)
+end
+
 function GVS.RegisterOptions(onChange)
 	local category = Settings.RegisterVerticalLayoutCategory(GVS.TITLE)
 	local updatePreview
@@ -181,10 +246,7 @@ function GVS.RegisterOptions(onChange)
 		"Asks for confirmation when buying more than this many items.",
 		{20, 50, 100, 200, 500, 1000, 5000},
 		function(count) return GVS.Number(count) end)
-	Limit("confirmMoney", "Price Over",
-		"Asks for confirmation when the gold price is higher than this.",
-		{100000, 500000, 1000000, 5000000, 10000000, 50000000, 100000000, 500000000},
-		function(copper) return GVS.Number(copper / 10000) .. " Gold" end)
+	AddPriceLimit(category, Register)
 	Checkbox("confirmCurrency", "Other Currencies",
 		"Asks for confirmation when the price includes currencies other than gold, or items.")
 	Settings.RegisterAddOnCategory(category)

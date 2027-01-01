@@ -11,10 +11,11 @@ GVS.defaults = {
 	learnedStyle = "fadegray",
 	decorStyle = "fadegray",
 
-	-- When the quantity box asks before buying. 0 turns a limit off.
+	-- When the quantity box asks before buying. A count of 0 turns that limit off.
 	confirm = true,
 	confirmStack = false,
-	confirmCount = 200,
+	confirmCount = 100,
+	confirmPrice = true,
 	confirmMoney = 1000 * 10000, -- in copper
 	confirmCurrency = true,
 }
@@ -66,6 +67,11 @@ end
 function GVS.LoadSettings()
 	GoblinVendorShrinkerDB = GoblinVendorShrinkerDB or {}
 	GVS.db = setmetatable(GoblinVendorShrinkerDB, {__index = GVS.defaults})
+
+	-- Turning the price limit off used to be saved as a price of 0
+	if rawget(GVS.db, "confirmMoney") == 0 then
+		GVS.db.confirmMoney, GVS.db.confirmPrice = nil, false
+	end
 end
 
 -- Only choices that differ from the defaults are written to disk
