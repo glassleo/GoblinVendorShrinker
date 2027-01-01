@@ -175,29 +175,13 @@ function RowMixin:Display(item, costs)
 	self.label:SetPoint("RIGHT", costEdge, "LEFT", -GAP, 0)
 end
 
-local scratchItem, scratchCosts = {}, {}
-
-function RowMixin:ShowMerchantItem(index)
-	local item = GVS.ReadMerchantItem(index, scratchItem)
-	self:SetID(index)
-	self:Display(item, GVS.ReadCosts(index, scratchCosts))
-
-	-- MerchantFrame_ConfirmExtendedItemCost and item dragging read these from the button,
-	-- under the names the game's own buttons use
-	self.link, self.texture = item.link, item.texture
-	self.name, self.price = item.name, item.price
-	self.extendedCost = item.extendedCost or nil
-	self.showNonrefundablePrompt = not C_MerchantFrame.IsMerchantItemRefundable(index)
-
-	self:Show()
-end
-
--- The soft highlight under the mouse that the currency tab's lines have
-local function CreateHover(row)
+-- The shape of the currency tab's highlight: soft white under the mouse, or tinted. Returns
+-- its pieces.
+local function CreateHighlight(row, layer, alpha)
 	local function Piece(atlas)
-		local piece = row:CreateTexture(nil, "HIGHLIGHT")
+		local piece = row:CreateTexture(nil, layer)
 		piece:SetAtlas(atlas)
-		piece:SetAlpha(0.1)
+		piece:SetAlpha(alpha)
 		return piece
 	end
 
@@ -215,6 +199,66 @@ local function CreateHover(row)
 	local middle = Piece("charactercreate-customize-dropdown-linemouseover-middle")
 	middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
 	middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+	return {left, right, middle}
+end
+
+
+--[[ The gold mark on the item that the quantity box is open for ]]
+
+local marked -- the vendor's index of that item
+local merchantRows = {}
+
+local function CreateMark(row)
+	local pieces
+	if GVS.UsesEllesmere() then
+		local fill = row:CreateTexture(nil, "BACKGROUND")
+		fill:SetAllPoints()
+		fill:SetColorTexture(1, 0.82, 0, 0.25)
+		pieces = {fill}
+	else
+		pieces = CreateHighlight(row, "BACKGROUND", 0.6)
+		for _, piece in ipairs(pieces) do
+			piece:SetDesaturated(true)
+			piece:SetVertexColor(1, 0.82, 0)
+		end
+	end
+	for _, piece in ipairs(pieces) do piece:SetDrawLayer("BACKGROUND", 2) end -- over the red
+	return pieces
+end
+
+local function ShowMark(row)
+	local shown = row:GetID() == marked
+	for _, piece in ipairs(row.mark) do piece:SetShown(shown) end
+end
+
+-- Marks the row showing the vendor's item at `index`, or none
+function GVS.MarkBuying(index)
+	marked = index
+	for _, row in ipairs(merchantRows) do ShowMark(row) end
+end
+
+local scratchItem, scratchCosts = {}, {}
+
+function RowMixin:ShowMerchantItem(index)
+	local item = GVS.ReadMerchantItem(index, scratchItem)
+	self:SetID(index)
+	self:Display(item, GVS.ReadCosts(index, scratchCosts))
+
+	-- Rows change items as the list scrolls, so the mark goes by the item
+	if not self.mark then
+		self.mark = CreateMark(self)
+		merchantRows[#merchantRows + 1] = self
+	end
+	ShowMark(self)
+
+	-- MerchantFrame_ConfirmExtendedItemCost and item dragging read these from the button,
+	-- under the names the game's own buttons use
+	self.link, self.texture = item.link, item.texture
+	self.name, self.price = item.name, item.price
+	self.extendedCost = item.extendedCost or nil
+	self.showNonrefundablePrompt = not C_MerchantFrame.IsMerchantItemRefundable(index)
+
+	self:Show()
 end
 
 -- `interactive` is false for the rows in the options preview
@@ -245,7 +289,7 @@ function GVS.CreateRow(parent, interactive)
 		if GVS.UsesEllesmere() then
 			row:SetHighlightTexture("Interface\\HelpFrame\\HelpFrameButton-Highlight")
 		else
-			CreateHover(row)
+			CreateHighlight(row, "HIGHLIGHT", 0.1)
 		end
 
 		row:RegisterForClicks("AnyUp")

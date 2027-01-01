@@ -369,6 +369,7 @@ local function CreateBox()
 		self:UnregisterAllEvents()
 		self.input:ClearFocus()
 		self.owner = nil
+		GVS.MarkBuying(nil)
 	end)
 end
 
@@ -394,6 +395,7 @@ function GVS.OpenQuantityBox(row, index)
 	box:ClearAllPoints()
 	box:SetPoint("LEFT", row, "RIGHT", MerchantFrame:GetRight() - row:GetRight() + 4, 0)
 	box:Show()
+	GVS.MarkBuying(index)
 	SetQuantity(price.stack)
 	box.input:SetFocus()
 	box.input:HighlightText()
