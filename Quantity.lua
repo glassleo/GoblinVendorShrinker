@@ -3,12 +3,13 @@ local addonName, GVS = ...
 
 local WIDTH, HEIGHT = 272, 260
 local MARGIN = 12 -- at the sides of what is in the window
+-- The quantity rows are left of the middle, to make room for the reset button beside them
+local ROWS = -18
 local ARROW = "Interface\\Buttons\\UI-SpellbookIcon-"
 local NO_LIMIT = 10000 -- when nothing else limits the number
 local LAST_BAG = 5 -- the backpack is 0, the reagent bag 5
 local REAGENT_BAG = 5
 local CONFIRM = "GOBLINVENDORSHRINKER_CONFIRM"
-
 
 --[[ How many the player can get ]]
 
@@ -88,7 +89,6 @@ local function CanHold(link)
 	return RoomInBags(link, maxStack), maxStack
 end
 
-
 --[[ Asking first ]]
 
 -- `total` is the price of the whole purchase
@@ -118,7 +118,6 @@ StaticPopupDialogs[CONFIRM] = {
 	hideOnEscape = true,
 	preferredIndex = 3,
 }
-
 
 --[[ The box ]]
 
@@ -170,7 +169,8 @@ local function SetQuantity(quantity, keepText)
 
 	local changed = box.quantity ~= math.min(box.price.stack, most)
 	box.reset:SetEnabled(changed)
-	box.reset:SetAlpha(changed and 1 or 0.4)
+	box.reset.icon:SetDesaturated(not changed)
+	box.reset.icon:SetAlpha(changed and 1 or 0.5)
 
 	-- The buttons say what they will do
 	box.stack:SetText(stackable and "Stack (" .. GVS.Number(box.maxStack) .. ")" or "Stack")
@@ -267,7 +267,7 @@ end
 
 local function CreateInput(parent)
 	local input = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-	input:SetSize(120, 22)
+	input:SetSize(132, 22)
 	input:SetAutoFocus(false)
 	input:SetNumeric(true)
 	input:SetMaxLetters(5)
@@ -369,7 +369,7 @@ local function CreateBox()
 	box.header:SetPoint("TOP", 0, -6)
 
 	local input = CreateInput(inset)
-	input:SetPoint("CENTER", inset, "TOP", 2, -90)
+	input:SetPoint("CENTER", inset, "TOP", ROWS + 2, -90)
 	box.input = input
 	GVS.Skin("editbox", input)
 
@@ -378,13 +378,30 @@ local function CreateBox()
 	box.more = CreateArrow(inset, "NextPage", function() Step(1) end)
 	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
 
-	-- Back to what the box opened with: one purchase from the vendor. Beyond the arrows,
-	-- which stay centered around the number.
-	box.reset = CreateFrame("Button", nil, inset)
-	box.reset:SetSize(20, 20)
-	box.reset:SetPoint("LEFT", box.more, "RIGHT", 6, 0)
-	box.reset:SetNormalAtlas("common-icon-undo")
-	box.reset:SetHighlightAtlas("common-icon-undo", "ADD")
+	box.stack = CreateButton(inset, "Stack", 96, function(_, button)
+		local step = StackStep()
+		SetQuantity(box.quantity + (button == "RightButton" and -step or step))
+		ShowStackHelp(box.stack)
+	end)
+	box.stack:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	box.stack:SetPoint("RIGHT", inset, "TOP", ROWS - 2, -118)
+	box.stack:SetScript("OnEnter", ShowStackHelp)
+	box.stack:SetScript("OnLeave", GameTooltip_Hide)
+
+	box.max = CreateButton(inset, "Maximum", 96, function() SetQuantity(Limit()) end)
+	box.max:SetPoint("LEFT", inset, "TOP", ROWS + 2, -118)
+	box.max:SetScript("OnEnter", ShowMaxHelp)
+	box.max:SetScript("OnLeave", GameTooltip_Hide)
+
+	-- Back to what the box opened with, one purchase from the vendor. It is as tall as the two
+	-- rows it stands beside.
+	box.reset = CreateButton(inset, "", 28)
+	box.reset:SetHeight(50)
+	box.reset:SetPoint("LEFT", inset, "TOP", ROWS + 106, -104)
+	box.reset.icon = box.reset:CreateTexture(nil, "OVERLAY")
+	box.reset.icon:SetSize(18, 18)
+	box.reset.icon:SetPoint("CENTER")
+	box.reset.icon:SetAtlas("common-icon-undo")
 	box.reset:SetScript("OnClick", function() SetQuantity(box.price.stack) end)
 	box.reset:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -392,21 +409,6 @@ local function CreateBox()
 		GameTooltip:Show()
 	end)
 	box.reset:SetScript("OnLeave", GameTooltip_Hide)
-
-	box.stack = CreateButton(inset, "Stack", 96, function(_, button)
-		local step = StackStep()
-		SetQuantity(box.quantity + (button == "RightButton" and -step or step))
-		ShowStackHelp(box.stack)
-	end)
-	box.stack:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	box.stack:SetPoint("RIGHT", inset, "TOP", -2, -118)
-	box.stack:SetScript("OnEnter", ShowStackHelp)
-	box.stack:SetScript("OnLeave", GameTooltip_Hide)
-
-	box.max = CreateButton(inset, "Maximum", 96, function() SetQuantity(Limit()) end)
-	box.max:SetPoint("LEFT", inset, "TOP", 2, -118)
-	box.max:SetScript("OnEnter", ShowMaxHelp)
-	box.max:SetScript("OnLeave", GameTooltip_Hide)
 
 	local line = inset:CreateTexture(nil, "ARTWORK")
 	line:SetHeight(1)
@@ -422,7 +424,7 @@ local function CreateBox()
 
 	GVS.Skin("arrow", box.less, "<")
 	GVS.Skin("arrow", box.more, ">")
-	for _, button in ipairs({box.stack, box.max, box.buy}) do
+	for _, button in ipairs({box.stack, box.max, box.reset, box.buy}) do
 		GVS.Skin("button", button)
 	end
 
