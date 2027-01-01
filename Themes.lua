@@ -6,6 +6,7 @@
 local addonName, GVS = ...
 
 GVS.styles = {
+	{"auto", "Automatic"},
 	{"default", "Blizzard (Default)"},
 	{"ellesmere", "EllesmereUI"},
 	{"elvui", "ElvUI"},
@@ -20,9 +21,8 @@ local function ClassColor()
 	return {color.r, color.g, color.b}
 end
 
--- Colors for when we draw a style ourselves
--- The first time the addon is loaded, take on the look of the interface that is installed.
--- Whole interfaces come before Aurora, which only restyles Blizzard's windows.
+-- The interfaces that Automatic can match. Whole interfaces come before Aurora, which only
+-- restyles Blizzard's windows.
 local INSTALLED = {
 	{"ellesmere", function() return EllesmereUI ~= nil end},
 	{"elvui", function() return ElvUI ~= nil end},
@@ -31,21 +31,21 @@ local INSTALLED = {
 	{"aurora", function() return Aurora ~= nil end},
 }
 
-function GVS.MatchInstalledStyle()
-	if GVS.db.styleMatched then return end
-	GVS.db.styleMatched = true
-
-	-- Leave a style that has already been picked
-	if rawget(GVS.db, "style") then return end
-
+-- The style of the installed interface
+function GVS.AutoStyle()
 	for _, interface in ipairs(INSTALLED) do
-		if interface[2]() then
-			GVS.db.style = interface[1]
-			return
-		end
+		if interface[2]() then return interface[1] end
 	end
+	return "default"
 end
 
+-- The style to draw
+function GVS.ActiveStyle()
+	if GVS.db.style == "auto" then return GVS.AutoStyle() end
+	return GVS.db.style
+end
+
+-- Colors for when we draw a style ourselves
 local PALETTES = {
 	ellesmere = {
 		back = {0.069, 0.058, 0.047, 0.95}, panel = {0.11, 0.10, 0.09, 1},
@@ -473,7 +473,7 @@ function GVS.Font(name)
 
 	local own = fonts[name]
 	if not own then
-		own = "GoblinVendorShrinker_" .. GVS.db.style .. "_" .. name
+		own = "GoblinVendorShrinker_" .. GVS.ActiveStyle() .. "_" .. name
 		local font = _G[own] or CreateFont(own)
 		font:CopyFontObject(_G[name])
 		local _, size, flags = font:GetFont()
@@ -501,7 +501,7 @@ function GVS.LoadStyle(onReady)
 	wipe(waiting)
 	wipe(fonts)
 
-	local style = GVS.db.style
+	local style = GVS.ActiveStyle()
 	local colors = PALETTES[style]
 	if not colors then
 		palette = nil

@@ -144,7 +144,16 @@ function GVS.RegisterOptions(onChange, onStyle)
 	end)
 	Settings.CreateDropdown(category, style, function()
 		local container = Settings.CreateControlTextContainer()
-		for _, choice in ipairs(GVS.styles) do container:Add(choice[1], choice[2]) end
+		for _, choice in ipairs(GVS.styles) do
+			local value, label = choice[1], choice[2]
+			-- Say what Automatic has found
+			if value == "auto" then
+				for _, other in ipairs(GVS.styles) do
+					if other[1] == GVS.AutoStyle() then label = label .. ": " .. other[2] end
+				end
+			end
+			container:Add(value, label)
+		end
 		return container:GetData()
 	end, "Match the look of another interface. It doesn't have to be installed.")
 

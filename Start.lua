@@ -17,7 +17,6 @@ local function Start()
 		list = GVS.CreateList()
 	end
 
-	GVS.MatchInstalledStyle()
 	LoadStyle()
 	GVS.TidyVendorWindow()
 

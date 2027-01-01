@@ -44,7 +44,7 @@ Combine them with `&` (both), `|` (either) and `!` (not).
 
 You can find these under **Options > AddOns > Goblin Vendor Shrinker**:
 
-- **Style:** the Blizzard look, or one that matches EllesmereUI, ElvUI, GW2 UI, NDui or Aurora. The first time the addon loads, it picks the one you have installed.
+- **Style:** Automatic (the default) matches the interface you have installed. Or pick Blizzard, EllesmereUI, ElvUI, GW2 UI, NDui or Aurora yourself.
 - **Size:** small, medium or large rows.
 - **Money format:** coin icons, coins without the copper from 1 gold and the silver from 100 gold, or one of two compact text formats.
 - **Large numbers:** separate thousands with a comma or a space.

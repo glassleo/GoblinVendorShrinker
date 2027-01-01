@@ -3,7 +3,7 @@ local addonName, GVS = ...
 GVS.TITLE = "Goblin Vendor Shrinker"
 
 GVS.defaults = {
-	style = "default",
+	style = "auto",
 	size = "medium",
 	money = "coins",
 	thousands = "comma",
