@@ -1,7 +1,8 @@
 -- The box for buying any number of an item, and asking first when that is a lot
 local addonName, GVS = ...
 
-local WIDTH, HEIGHT = 240, 206
+local WIDTH, HEIGHT = 296, 262
+local VALUE_X = 104 -- where the values start, to the right of their labels
 local ARROW = "Interface\\Buttons\\UI-SpellbookIcon-"
 local NO_LIMIT = 10000 -- when nothing else limits the number
 local LAST_BAG = 5 -- the backpack is 0, the reagent bag 5
@@ -131,15 +132,31 @@ local function Limit()
 	return math.min(box.affordable, box.room, NO_LIMIT)
 end
 
-local function ShowTotal()
-	local costs = {}
+-- Shows a price in a line, starting at the same place as the other values
+local function ShowPrice(line, money, costs)
+	line.priceFrame:SetPrice(money)
+	GVS.LayOutCosts(line, costs)
+
+	-- Costs in other currencies are laid out to the left of the gold, which makes room for them
+	local width = 0
+	for slot = 1, #costs do width = width + line.costs[slot]:GetWidth() end
+	line.priceFrame:ClearAllPoints()
+	line.priceFrame:SetPoint("LEFT", VALUE_X + width, 0)
+end
+
+local function ShowPrices()
+	local unit, total = {}, {}
 	for slot, cost in ipairs(box.price.costs) do
 		local amount = Total(cost.amount, box.quantity)
-		costs[slot] = {texture = cost.texture, amount = amount, short = cost.owned < amount}
+		unit[slot] = {texture = cost.texture, amount = cost.amount}
+		total[slot] = {texture = cost.texture, amount = amount, short = cost.owned < amount}
 	end
 
-	box.total.priceFrame:SetPrice(Total(box.price.money, box.quantity))
-	GVS.LayOutCosts(box.total, costs)
+	-- The vendor's own price, which may be for several
+	local stack = box.price.stack
+	box.unit.label:SetText(stack > 1 and "Price per " .. GVS.Number(stack) or "Unit Price")
+	ShowPrice(box.unit, box.price.money, unit)
+	ShowPrice(box.total, Total(box.price.money, box.quantity), total)
 end
 
 -- Keeps the number between 1 and the most possible (0 when none are)
@@ -162,7 +179,7 @@ local function SetQuantity(quantity, keepText)
 	box.stack:SetText(stackable and "Stack (" .. GVS.Number(box.maxStack) .. ")" or "Stack")
 	box.max:SetText("Max (" .. GVS.Number(most) .. ")")
 	box.buy:SetText(box.quantity > 0 and "Buy " .. GVS.Number(box.quantity) or "Buy")
-	ShowTotal()
+	ShowPrices()
 end
 
 local function Recount()
@@ -243,7 +260,7 @@ end
 -- A round page arrow, like in the spellbook. `way` is "PrevPage" or "NextPage".
 local function CreateArrow(parent, way, onClick)
 	local button = CreateFrame("Button", nil, parent)
-	button:SetSize(30, 30)
+	button:SetSize(26, 26)
 	button:SetNormalTexture(ARROW .. way .. "-Up")
 	button:SetPushedTexture(ARROW .. way .. "-Down")
 	button:SetDisabledTexture(ARROW .. way .. "-Disabled")
@@ -254,7 +271,7 @@ end
 
 local function CreateInput(parent)
 	local input = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-	input:SetSize(74, 22)
+	input:SetSize(90, 22)
 	input:SetAutoFocus(false)
 	input:SetNumeric(true)
 	input:SetMaxLetters(5)
@@ -276,27 +293,63 @@ local function CreateInput(parent)
 	return input
 end
 
--- The strip at the bottom of the window with the total price
-local function CreateTotal(parent)
-	local total = CreateFrame("Frame", nil, parent, "InsetFrameTemplate")
-	total:SetHeight(28)
-
-	local label = total:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-	label:SetPoint("LEFT", 8, 0)
-	label:SetText("Total")
-
-	total.priceFrame = GVS.CreatePrice(total)
-	total.priceFrame:SetFont(GVS.Font("NumberFontNormal"))
-	total.priceFrame:SetPoint("RIGHT", -8, 0)
-	total.costs, total.interactive = {}, false
-	total.size = {priceFont = "NumberFontNormal"}
-	return total
+-- A label at `y` below the top, right-aligned like the auction house's
+local function CreateLabel(parent, text, y)
+	local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+	label:SetPoint("RIGHT", parent, "TOPLEFT", VALUE_X - 10, y)
+	label:SetText(text)
+	return label
 end
 
--- A window like the game's own, with the item's icon as its portrait
+-- A labeled line that shows a price
+local function CreatePriceLine(parent, text, y)
+	local line = CreateFrame("Frame", nil, parent)
+	line:SetHeight(20)
+	line:SetPoint("LEFT", parent, "TOPLEFT", 0, y)
+	line:SetPoint("RIGHT", parent, "TOPRIGHT", 0, y)
+	line.label = CreateLabel(parent, text, y)
+
+	line.priceFrame = GVS.CreatePrice(line)
+	line.priceFrame:SetFont(GVS.Font("NumberFontNormal"))
+	line.costs, line.interactive = {}, false
+	line.size = {priceFont = "NumberFontNormal"}
+	return line
+end
+
+-- The item's round icon and name, as at the top of the auction house's buying panel
+local function CreateHeader(parent)
+	local header = CreateFrame("Frame", nil, parent)
+	header:SetSize(258, 62)
+
+	if not GVS.UsesEllesmere() then
+		local art = header:CreateTexture(nil, "BACKGROUND")
+		art:SetAllPoints()
+		art:SetAtlas("auctionhouse-itemheaderframe")
+	end
+
+	local item = CreateFrame("Button", nil, header, "CircularGiantItemButtonTemplate")
+	item:SetPoint("LEFT", 8, 0)
+	item:SetScale(0.9)
+	item:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetMerchantItem(box.index)
+		GameTooltip:Show()
+	end)
+	item:SetScript("OnLeave", GameTooltip_Hide)
+	header.item = item
+
+	header.name = header:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+	header.name:SetPoint("LEFT", item, "RIGHT", 10, 0)
+	header.name:SetPoint("RIGHT", -10, 0)
+	header.name:SetJustifyH("LEFT")
+	header.name:SetMaxLines(2)
+	return header
+end
+
+-- A window of the game's own kind, laid out like the auction house's buying panel
 local function CreateBox()
 	box = CreateFrame("Frame", "GoblinVendorShrinkerQuantityFrame", UIParent,
-		"ButtonFrameTemplate")
+		"DefaultPanelFlatTemplate")
 	box:Hide()
 	box:SetSize(WIDTH, HEIGHT)
 	box:SetFrameStrata("DIALOG")
@@ -304,55 +357,59 @@ local function CreateBox()
 	box:SetClampedToScreen(true)
 	box:EnableMouse(true)
 	box:SetTitle("Buy")
-
-	box.itemName = box:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-	box.itemName:SetPoint("TOPLEFT", 64, -26)
-	box.itemName:SetPoint("BOTTOMRIGHT", box, "TOPRIGHT", -10, -58)
-	box.itemName:SetMaxLines(2)
-
 	GVS.Skin("window", box)
-	GVS.Skin("close", box.CloseButton)
 
-	local inset = box.Inset
+	local close = CreateFrame("Button", nil, box, "UIPanelCloseButtonDefaultAnchors")
+	GVS.Skin("close", close)
+
+	local inset = CreateFrame("Frame", nil, box, "InsetFrameTemplate")
+	inset:SetPoint("TOPLEFT", 9, -24)
+	inset:SetPoint("BOTTOMRIGHT", -6, 7)
+	GVS.Skin("panel", inset)
+	if not GVS.UsesEllesmere() then
+		local art = inset:CreateTexture(nil, "BACKGROUND", nil, 1)
+		art:SetPoint("TOPLEFT", 2, -2)
+		art:SetPoint("BOTTOMRIGHT", -2, 2)
+		art:SetAtlas("auctionhouse-background-buy-commodities")
+	end
+
+	box.header = CreateHeader(inset)
+	box.header:SetPoint("TOP", 0, -6)
+
+	CreateLabel(inset, "Quantity", -90)
+	box.less = CreateArrow(inset, "PrevPage", function() Step(-1) end)
+	box.less:SetPoint("LEFT", inset, "TOPLEFT", VALUE_X - 4, -90)
 	local input = CreateInput(inset)
-	input:SetPoint("TOP", 2, -14)
+	input:SetPoint("LEFT", box.less, "RIGHT", 8, 0)
 	box.input = input
 	GVS.Skin("editbox", input)
-
-	box.less = CreateArrow(inset, "PrevPage", function() Step(-1) end)
-	box.less:SetPoint("RIGHT", input, "LEFT", -12, 0)
 	box.more = CreateArrow(inset, "NextPage", function() Step(1) end)
-	box.more:SetPoint("LEFT", input, "RIGHT", 8, 0)
+	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
 
-	box.stack = CreateButton(inset, "Stack", 104, function(_, button)
+	box.stack = CreateButton(inset, "Stack", 82, function(_, button)
 		local step = StackStep()
 		SetQuantity(box.quantity + (button == "RightButton" and -step or step))
 		ShowStackHelp(box.stack)
 	end)
 	box.stack:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	box.stack:SetPoint("TOPRIGHT", inset, "TOP", -2, -48)
+	box.stack:SetPoint("LEFT", inset, "TOPLEFT", VALUE_X - 2, -116)
 	box.stack:SetScript("OnEnter", ShowStackHelp)
 	box.stack:SetScript("OnLeave", GameTooltip_Hide)
 
-	box.max = CreateButton(inset, "Max", 104, function() SetQuantity(Limit()) end)
-	box.max:SetPoint("TOPLEFT", inset, "TOP", 2, -48)
+	box.max = CreateButton(inset, "Max", 82, function() SetQuantity(Limit()) end)
+	box.max:SetPoint("LEFT", box.stack, "RIGHT", 4, 0)
 	box.max:SetScript("OnEnter", ShowMaxHelp)
 	box.max:SetScript("OnLeave", GameTooltip_Hide)
 
-	box.total = CreateTotal(inset)
-	box.total:SetPoint("BOTTOMLEFT", 6, 6)
-	box.total:SetPoint("BOTTOMRIGHT", -6, 6)
+	box.unit = CreatePriceLine(inset, "Unit Price", -148)
+	box.total = CreatePriceLine(inset, "Total Price", -174)
 
-	-- These sit in the window's button bar
-	box.buy = CreateButton(box, "Buy", 112, Buy)
-	box.buy:SetPoint("BOTTOMRIGHT", box, "BOTTOM", -1, 4)
-	local cancel = CreateButton(box, "Cancel", 112, function() box:Hide() end)
-	cancel:SetPoint("BOTTOMLEFT", box, "BOTTOM", 1, 4)
+	box.buy = CreateButton(inset, "Buy", 168, Buy)
+	box.buy:SetPoint("LEFT", inset, "TOPLEFT", VALUE_X - 2, -206)
 
 	GVS.Skin("arrow", box.less, "<")
 	GVS.Skin("arrow", box.more, ">")
-	GVS.Skin("panel", box.total)
-	for _, button in ipairs({box.stack, box.max, box.buy, cancel}) do
+	for _, button in ipairs({box.stack, box.max, box.buy}) do
 		GVS.Skin("button", button)
 	end
 
@@ -388,8 +445,11 @@ function GVS.OpenQuantityBox(row, index)
 	local _, quality = GVS.ItemInfo(link)
 	local _, _, _, hex = C_Item.GetItemQualityColor(quality or 1)
 	box.name = info.name or ""
-	box.itemName:SetText("|c" .. hex .. box.name .. "|r")
-	box:SetPortraitToAsset(info.texture)
+	box.header.name:SetText("|c" .. hex .. box.name .. "|r")
+	box.header.item.Icon:SetTexture(info.texture)
+	box.header.item.IconBorder:SetDesaturated(true)
+	box.header.item.IconBorder:SetVertexColor(C_Item.GetItemQualityColor(quality or 1))
+	box.header.item.IconBorder:Show()
 	Recount()
 
 	box:ClearAllPoints()
