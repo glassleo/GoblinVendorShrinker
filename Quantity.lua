@@ -167,7 +167,11 @@ local function SetQuantity(quantity, keepText)
 
 	local changed = box.quantity ~= math.min(box.price.stack, most)
 	box.reset:SetEnabled(changed)
-	box.reset:SetAlpha(changed and 1 or 0.4)
+	if changed then
+		box.reset.icon:SetVertexColor(1, 0.82, 0)
+	else
+		box.reset.icon:SetVertexColor(0.5, 0.5, 0.5)
+	end
 
 	-- The buttons say what they will do
 	box.stack:SetText(stackable and GVS.Number(box.maxStack) or "Stack")
@@ -283,6 +287,8 @@ local function CreateSquareButton(parent, text, width, onClick)
 		for _, piece in ipairs({left, middle, right}) do
 			piece:SetTexture(ARROW .. "NextPage-" .. state)
 		end
+		-- An icon goes down with the face, like the text does
+		if button.icon then button.icon:SetPoint("CENTER", down and 1 or 0, down and -1 or 0) end
 	end
 	button:SetScript("OnMouseDown", function() down = true; Paint() end)
 	button:SetScript("OnMouseUp", function() down = false; Paint() end)
@@ -438,12 +444,13 @@ local function CreateBox()
 
 	-- Back to what the box opened with, one purchase from the vendor. It sits between
 	-- the Stack and Maximum buttons.
-	box.reset = CreateFrame("Button", nil, inset)
-	box.reset:SetSize(20, 20)
+	box.reset = CreateSquareButton(inset, "", 26, function() SetQuantity(box.price.stack) end)
 	box.reset:SetPoint("CENTER", inset, "TOP", 0, -118)
-	box.reset:SetNormalAtlas("common-icon-undo")
-	box.reset:SetHighlightAtlas("common-icon-undo", "ADD")
-	box.reset:SetScript("OnClick", function() SetQuantity(box.price.stack) end)
+	box.reset.icon = box.reset:CreateTexture(nil, "OVERLAY")
+	box.reset.icon:SetSize(14, 14)
+	box.reset.icon:SetPoint("CENTER")
+	box.reset.icon:SetAtlas("common-icon-undo")
+	box.reset.icon:SetDesaturated(true) -- so that it takes the gold of the arrows
 	box.reset:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetText("Reset Quantity")
@@ -465,7 +472,7 @@ local function CreateBox()
 
 	GVS.Skin("arrow", box.less, "<")
 	GVS.Skin("arrow", box.more, ">")
-	for _, button in ipairs({box.stack, box.max, box.buy}) do
+	for _, button in ipairs({box.stack, box.max, box.reset, box.buy}) do
 		GVS.Skin("button", button)
 	end
 
