@@ -250,6 +250,52 @@ local function CreateButton(parent, text, width, onClick)
 	return button
 end
 
+-- A text button drawn like the page arrows beside it. The square face of the arrow art is
+-- cut in three: its two ends, and a strip with no arrow on it that stretches between them.
+local function CreateSquareButton(parent, text, width, onClick)
+	if GVS.UsesEllesmere() then return CreateButton(parent, text, width, onClick) end
+
+	local button = CreateFrame("Button", nil, parent)
+	button:SetSize(width, 26)
+	button:SetNormalFontObject("GameFontNormalSmall")
+	button:SetHighlightFontObject("GameFontHighlightSmall")
+	button:SetDisabledFontObject("GameFontDisableSmall")
+	button:SetPushedTextOffset(1, -1)
+	button:SetText(text)
+
+	local left = button:CreateTexture(nil, "BACKGROUND")
+	local middle = button:CreateTexture(nil, "BACKGROUND")
+	local right = button:CreateTexture(nil, "BACKGROUND")
+	local cap = 9 * 26 / 32 -- nine of the art's 32 pixels, at the arrows' size
+	left:SetSize(cap, 26)
+	left:SetPoint("LEFT")
+	left:SetTexCoord(0, 9 / 32, 0, 1)
+	right:SetSize(cap, 26)
+	right:SetPoint("RIGHT")
+	right:SetTexCoord(23 / 32, 1, 0, 1)
+	middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
+	middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+	middle:SetTexCoord(9 / 32, 10 / 32, 0, 1)
+
+	local down = false
+	local function Paint()
+		local state = not button:IsEnabled() and "Disabled" or down and "Down" or "Up"
+		for _, piece in ipairs({left, middle, right}) do
+			piece:SetTexture(ARROW .. "NextPage-" .. state)
+		end
+	end
+	button:SetScript("OnMouseDown", function() down = true; Paint() end)
+	button:SetScript("OnMouseUp", function() down = false; Paint() end)
+	button:SetScript("OnEnable", Paint)
+	button:SetScript("OnDisable", Paint)
+	button:SetScript("OnShow", function() down = false; Paint() end)
+	Paint()
+
+	button:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+	button:SetScript("OnClick", onClick)
+	return button
+end
+
 -- A round page arrow, like in the spellbook. `way` is "PrevPage" or "NextPage".
 local function CreateArrow(parent, way, onClick)
 	local button = CreateFrame("Button", nil, parent)
@@ -375,7 +421,7 @@ local function CreateBox()
 	box.more = CreateArrow(inset, "NextPage", function() Step(1) end)
 	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
 
-	box.stack = CreateButton(inset, "Stack", 80, function(_, button)
+	box.stack = CreateSquareButton(inset, "Stack", 80, function(_, button)
 		local step = StackStep()
 		SetQuantity(box.quantity + (button == "RightButton" and -step or step))
 		ShowStackHelp(box.stack)
@@ -385,7 +431,7 @@ local function CreateBox()
 	box.stack:SetScript("OnEnter", ShowStackHelp)
 	box.stack:SetScript("OnLeave", GameTooltip_Hide)
 
-	box.max = CreateButton(inset, "Maximum", 80, function() SetQuantity(Limit()) end)
+	box.max = CreateSquareButton(inset, "Maximum", 80, function() SetQuantity(Limit()) end)
 	box.max:SetPoint("LEFT", inset, "TOP", 22, -118)
 	box.max:SetScript("OnEnter", ShowMaxHelp)
 	box.max:SetScript("OnLeave", GameTooltip_Hide)
