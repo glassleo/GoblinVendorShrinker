@@ -78,7 +78,7 @@ function GVS.OnRowClick(row, button)
 
 	if IsAltKeyDown() and not barter then
 		BuyFullStack(index)
-	elseif button == "RightButton" and IsShiftKeyDown() and GVS.db.splitting ~= "button" then
+	elseif button == "RightButton" and IsShiftKeyDown() then
 		GVS.OpenQuantityBox(row, index)
 	elseif IsModifiedClick() then
 		HandleModifiedItemClick(GetMerchantItemLink(index))

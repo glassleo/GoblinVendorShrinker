@@ -3,7 +3,6 @@ local addonName, GVS = ...
 
 local GAP = 4
 local COST_ICON, COST_GAP = 17, 2
-local ARROW = "Interface\\PaperDollInfoFrame\\UI-GearManager-FlyoutButton"
 local GRAY = "|cffbfbfbf"
 local SHORT = "|cffff2020"
 
@@ -76,15 +75,6 @@ function RowMixin:SetSizing(size)
 	self.label:SetFontObject(size.nameFont)
 	self.label:SetMaxLines(size.nameLines)
 	self.priceFrame:SetFont(size.priceFont)
-
-	local hasArrow = GVS.db.splitting ~= "click"
-	self.arrow:SetShown(hasArrow)
-	self.priceFrame:ClearAllPoints()
-	if hasArrow then
-		self.priceFrame:SetPoint("RIGHT", self.arrow, "LEFT", -2, 0)
-	else
-		self.priceFrame:SetPoint("RIGHT", self, "RIGHT", -4, 0)
-	end
 end
 
 function RowMixin:SetShade(shown)
@@ -146,24 +136,6 @@ function RowMixin:ShowMerchantItem(index)
 	self:Show()
 end
 
-local function CreateArrow(row)
-	local arrow = CreateFrame("Button", nil, row)
-	arrow:SetSize(10.5, 21)
-	arrow:SetPoint("RIGHT")
-
-	-- The texture points down, these coordinates turn it to point right
-	arrow:SetNormalTexture(ARROW)
-	arrow:GetNormalTexture():SetTexCoord(
-		0.15625, 0.5, 0.84375, 0.5, 0.15625, 0, 0.84375, 0)
-	arrow:SetHighlightTexture(ARROW)
-	arrow:GetHighlightTexture():SetTexCoord(
-		0.15625, 1, 0.84375, 1, 0.15625, 0.5, 0.84375, 0.5)
-
-	arrow:SetScript("OnClick", function(self) GVS.OpenQuantityBox(self, row:GetID()) end)
-	arrow:SetScript("OnHide", GVS.CloseQuantityBox)
-	return arrow
-end
-
 -- `interactive` is false for the rows in the options preview
 function GVS.CreateRow(parent, interactive)
 	local row = Mixin(CreateFrame("Button", nil, parent), RowMixin)
@@ -181,7 +153,7 @@ function GVS.CreateRow(parent, interactive)
 	row.label:SetJustifyH("LEFT")
 
 	row.priceFrame = GVS.CreatePrice(row)
-	row.arrow = CreateArrow(row)
+	row.priceFrame:SetPoint("RIGHT", -4, 0)
 
 	if interactive then
 		row:SetHighlightTexture("Interface\\HelpFrame\\HelpFrameButton-Highlight")
@@ -196,7 +168,6 @@ function GVS.CreateRow(parent, interactive)
 		row:SetScript("OnHide", GVS.CloseQuantityBox)
 	else
 		row:EnableMouse(false)
-		row.arrow:EnableMouse(false)
 	end
 
 	return row

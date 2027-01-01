@@ -135,12 +135,6 @@ function GVS.RegisterOptions(onChange)
 		Register("grayLearned", "Gray out learned items", Settings.VarType.Boolean),
 		"Show items you have already learned or collected in gray")
 
-	Dropdown("splitting", "Stack splitting", "How to choose the number of items to buy", {
-		{"button", "Button"},
-		{"click", "Shift-Right Click"},
-		{"both", "Button or Shift-Right Click"},
-	})
-
 	updatePreview = AddPreview(category)
 	Settings.RegisterAddOnCategory(category)
 end

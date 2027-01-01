@@ -8,7 +8,6 @@ GVS.defaults = {
 	thousands = "comma",
 	unavailableColor = "ffff0000",
 	grayLearned = true,
-	splitting = "both",
 }
 
 -- The rows always fill the same height, so bigger rows means fewer of them
