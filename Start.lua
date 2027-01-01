@@ -8,6 +8,7 @@ local function Start()
 	GVS.TidyVendorWindow()
 
 	list = GVS.CreateList()
+	GVS.CreateBuybackList()
 	GVS.RegisterOptions(function() list:ApplySettings() end)
 
 	-- Picking a class or spec in the vendor's filter changes what is sold

@@ -217,38 +217,20 @@ local PLAYER_EVENTS = {
 --[[ Vendor windows that other addons have widened ]]
 
 -- GW2 UI, for one, shows twice as many of the game's item slots in a window twice as wide.
--- The list replaces those slots, so on the tab for buying they are hidden and the window
--- gets its usual width back. The buyback tab is left as the other addon wants it.
+-- The lists replace those slots, so they are hidden and the window gets its usual width back.
 local fitting = false
-local wideWidth
 
-local function FitBuyTab()
+local function FitTab()
 	local slots = MERCHANT_ITEMS_PER_PAGE or 10
-	if slots <= 10 or MerchantFrame.selectedTab ~= 1 then return end
+	if slots <= 10 then return end
 
-	-- The first ten are hidden along with the eleventh
-	for number = 11, slots do
+	for number = 1, slots do
 		local item = _G["MerchantItem" .. number]
 		if item then item:Hide() end
 	end
 
 	local usual = MerchantFrame.gwHeader and 360 or 336
-	if MerchantFrame:GetWidth() > usual then
-		wideWidth = MerchantFrame:GetWidth()
-		MerchantFrame:SetWidth(usual)
-	end
-end
-
-local function RestoreBuybackTab()
-	if not wideWidth then return end
-
-	MerchantFrame:SetWidth(wideWidth)
-	-- GW2 UI centers its three buyback columns by the width, which was still narrow then
-	if C_AddOns.IsAddOnLoaded("GW2_UI") then
-		MerchantItem1:ClearAllPoints()
-		MerchantItem1:SetPoint("TOPLEFT", MerchantFrame, "TOPLEFT",
-			(wideWidth - 3 * MerchantItem1:GetWidth() - 100) / 2, -105)
-	end
+	if MerchantFrame:GetWidth() > usual then MerchantFrame:SetWidth(usual) end
 end
 
 -- Waits until a frame after the vendor first opens, so that our hooks run after the others'
@@ -257,9 +239,9 @@ local function FitWindow()
 	fitting = true
 
 	C_Timer.After(0, function()
-		hooksecurefunc("MerchantFrame_UpdateMerchantInfo", FitBuyTab)
-		hooksecurefunc("MerchantFrame_UpdateBuybackInfo", RestoreBuybackTab)
-		FitBuyTab()
+		hooksecurefunc("MerchantFrame_UpdateMerchantInfo", FitTab)
+		hooksecurefunc("MerchantFrame_UpdateBuybackInfo", FitTab)
+		FitTab()
 	end)
 end
 
@@ -343,22 +325,18 @@ end
 
 --[[ Making room in the vendor window ]]
 
-local function ShowItemSlots(shown)
-	for number = 1, 10 do
-		_G["MerchantItem" .. number]:SetShown(shown)
+local function HideItemSlots()
+	for number = 1, 12 do
+		_G["MerchantItem" .. number]:Hide()
 	end
 end
 
 function GVS.TidyVendorWindow()
-	-- The first ten item buttons move under the eleventh, which only the buyback tab shows
-	for number = 1, 10 do
-		_G["MerchantItem" .. number]:SetParent(MerchantItem11)
-	end
-
-	-- They are hidden outright on the tab for buying too. That is how EllesmereUI tells that
-	-- another addon lists the items, and leaves out its own search box, headings and footer.
-	hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function() ShowItemSlots(false) end)
-	hooksecurefunc("MerchantFrame_UpdateBuybackInfo", function() ShowItemSlots(true) end)
+	-- Our lists take the place of the item slots on both tabs. That the first one is hidden on
+	-- the tab for buying is also how EllesmereUI tells that another addon lists the items, and
+	-- leaves out its own search box, headings, footer and buyback list.
+	hooksecurefunc("MerchantFrame_UpdateMerchantInfo", HideItemSlots)
+	hooksecurefunc("MerchantFrame_UpdateBuybackInfo", HideItemSlots)
 
 	local attic = CreateFrame("Frame")
 	attic:Hide()

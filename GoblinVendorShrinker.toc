@@ -30,6 +30,7 @@ Buying.lua
 Row.lua
 Quantity.lua
 List.lua
+Buyback.lua
 Options.xml
 Options.lua
 Start.lua
