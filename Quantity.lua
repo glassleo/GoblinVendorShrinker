@@ -192,12 +192,6 @@ local function Step(direction)
 	end
 end
 
--- What the Stack button adds: enough to top off a stack in the bags, or a whole one
-local function StackStep()
-	local rest = box.room < math.huge and (box.room - box.quantity) % box.maxStack or 0
-	return rest > 0 and rest or box.maxStack
-end
-
 local function Buy()
 	if box.quantity < 1 then return end
 
@@ -232,11 +226,10 @@ end
 local function ShowStackHelp(button)
 	if not box.maxStack then return end
 
-	local step = StackStep()
 	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
 	GameTooltip:AddDoubleLine("Click to set", Number(box.maxStack))
-	GameTooltip:AddDoubleLine("Shift-Click to add", Number(step))
-	GameTooltip:AddDoubleLine("Shift-Right Click to remove", Number(step))
+	GameTooltip:AddDoubleLine("Shift-Click to add", Number(box.maxStack))
+	GameTooltip:AddDoubleLine("Shift-Right Click to remove", Number(box.maxStack))
 	GameTooltip:Show()
 end
 
@@ -391,8 +384,7 @@ local function CreateBox()
 
 	box.stack = CreateQuietButton(inset, "Stack", 80, function(_, button)
 		if IsShiftKeyDown() then
-			local step = StackStep()
-			SetQuantity(box.quantity + (button == "RightButton" and -step or step))
+			SetQuantity(box.quantity + (button == "RightButton" and -box.maxStack or box.maxStack))
 		elseif button == "LeftButton" then
 			SetQuantity(box.maxStack)
 		end

@@ -20,7 +20,7 @@ Items you can't use are highlighted in red, or in a color you pick in the option
 The quantity box takes any number you type, even several stacks:
 
 - **+** and **-**, or the arrow keys, go up and down by the vendor's stack size.
-- The stack button sets the quantity to one stack. Shift-Click adds a stack, or what it takes to fill up one in your bags, and Shift-Right Click removes one.
+- The stack button sets the quantity to one stack. Shift-Click adds a stack and Shift-Right Click removes one.
 - **Max** picks as many as you can afford, carry and get from the vendor.
 - Large purchases are confirmed first. You can choose what counts as large in the options.
 
