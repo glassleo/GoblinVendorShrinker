@@ -244,7 +244,7 @@ local function CreateFlash(row)
 		local fade = group:CreateAnimation("Alpha")
 		fade:SetFromAlpha(piece:GetAlpha())
 		fade:SetToAlpha(0)
-		fade:SetDuration(0.5)
+		fade:SetDuration(0.3)
 		group:SetScript("OnFinished", function() piece:Hide() end)
 		piece.fade = group
 	end
