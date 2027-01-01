@@ -152,8 +152,7 @@ local function OnLeave()
 	GameTooltip:Hide()
 end
 
--- `beside` is the search box
-function GVS.CreateSortButton(parent, beside, onChange)
+function GVS.CreateSortButton(parent, onChange)
 	-- In the game's look it is a bare gear, like the settings button in the spellbook
 	local theirs = Ellesmere()
 	local button = CreateFrame("Button", nil, parent, theirs and "UIPanelButtonTemplate" or nil)
@@ -167,7 +166,12 @@ function GVS.CreateSortButton(parent, beside, onChange)
 		button.Icon:SetTexture("Interface\\AddOns\\EllesmereUI\\media\\icons\\settings.png")
 		button.Icon:SetSize(14, 14)
 	else
-		button:SetPoint("LEFT", beside, "RIGHT", 4, 0)
+		-- Right of the class filter, which gives up some width for it and for the search box
+		local filter = MerchantFrame.FilterDropdown
+		filter:ClearAllPoints()
+		filter:SetPoint("TOPRIGHT", MerchantFrame, "TOPRIGHT", -35, -30)
+		filter:SetWidth(130)
+		button:SetPoint("LEFT", filter, "RIGHT", 2, 0)
 		button.Icon:SetAtlas("questlog-icon-setting", true)
 
 		local glow = button:CreateTexture(nil, "HIGHLIGHT")

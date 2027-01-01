@@ -66,7 +66,7 @@ local function CreateSearchBox(list)
 		if box.Instructions then box.Instructions:SetText("Search Items...") end
 	else
 		box:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 55, 14)
-		box:SetWidth(78) -- leaves room for the sort button before the class filter
+		box:SetWidth(100) -- ends before the class filter
 	end
 
 	-- The template has scripts of its own, so ours are added to them
@@ -321,7 +321,7 @@ function GVS.CreateList()
 
 	list.searchBox = CreateSearchBox(list)
 
-	GVS.CreateSortButton(list, list.searchBox, function()
+	GVS.CreateSortButton(list, function()
 		list.offset = 0
 		list:Invalidate()
 	end)
