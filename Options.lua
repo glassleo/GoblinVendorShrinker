@@ -80,22 +80,32 @@ end
 -- The preview stands beside the options window, next to whichever option is being changed,
 -- for as long as our page is the one shown
 local function AddPreview(layout)
-	local preview = CreatePreview()
-	preview:SetParent(SettingsPanel)
-	preview:SetPoint("TOPLEFT", SettingsPanel, "TOPRIGHT", 6, -60)
-	preview:SetClampedToScreen(true) -- over the window's edge on a narrow screen
+	-- A small window of its own, framed like the game's other panels
+	local panel = CreateFrame("Frame", nil, SettingsPanel, "DefaultPanelFlatTemplate")
+	panel:Hide()
+	panel:SetPoint("TOPLEFT", SettingsPanel, "TOPRIGHT", 2, -40)
+	panel:SetClampedToScreen(true) -- over the window's edge on a narrow screen
+	panel:EnableMouse(true) -- clicks don't go through to the world
+	panel:SetTitle("Preview")
+	GVS.Skin("window", panel)
 
-	local title = preview:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-	title:SetPoint("BOTTOMLEFT", preview, "TOPLEFT", 4, 6)
-	title:SetText("Preview")
+	local preview = CreatePreview()
+	preview:SetParent(panel)
+	preview:SetPoint("TOPLEFT", 14, -30)
+	preview:Show()
+
+	local function Update()
+		preview:Update()
+		panel:SetSize(preview:GetWidth() + 24, preview:GetHeight() + 40)
+	end
 
 	-- The search results are a layout of their own
 	hooksecurefunc(SettingsPanel, "DisplayLayout", function(_, shown)
-		preview:SetShown(shown == layout)
-		if preview:IsShown() then preview:Update() end
+		panel:SetShown(shown == layout)
+		if panel:IsShown() then Update() end
 	end)
 
-	return function() preview:Update() end
+	return Update
 end
 
 -- A limit with a checkbox and a field for its value: {name, tooltip, enabled, value}, where
