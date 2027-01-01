@@ -305,6 +305,13 @@ function GVS.CreateList()
 
 	list.searchBox = CreateSearchBox(list)
 
+	-- Guild Wars 2 names the money at the bottom of its vendor window
+	if GVS.ActiveStyle() == "gw2" then
+		local funds = list:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+		funds:SetPoint("RIGHT", MerchantMoneyFrame, "LEFT", -6, 0)
+		funds:SetText("Available funds")
+	end
+
 	list:EnableMouseWheel(true)
 	list:SetScript("OnMouseWheel", function(_, direction)
 		if bar:IsShown() then bar:OnMouseWheel(direction) end
@@ -322,11 +329,22 @@ end
 
 --[[ Making room in the vendor window ]]
 
+local function ShowItemSlots(shown)
+	for number = 1, 10 do
+		_G["MerchantItem" .. number]:SetShown(shown)
+	end
+end
+
 function GVS.TidyVendorWindow()
 	-- The first ten item buttons move under the eleventh, which only the buyback tab shows
 	for number = 1, 10 do
 		_G["MerchantItem" .. number]:SetParent(MerchantItem11)
 	end
+
+	-- They are hidden outright on the tab for buying too. That is how EllesmereUI tells that
+	-- another addon lists the items, and leaves out its own search box, headings and footer.
+	hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function() ShowItemSlots(false) end)
+	hooksecurefunc("MerchantFrame_UpdateBuybackInfo", function() ShowItemSlots(true) end)
 
 	local attic = CreateFrame("Frame")
 	attic:Hide()

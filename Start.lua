@@ -28,11 +28,6 @@ local function Start()
 		list.offset = 0
 		list:Invalidate()
 	end)
-
-	-- EllesmereUI can put a list of its own in the same place
-	if EllesmereUIDB and EllesmereUIDB.merchantShowAsList then
-		print(GVS.TITLE .. ": turn off EllesmereUI's vendor list view, or the two will overlap.")
-	end
 end
 
 local events = CreateFrame("Frame")
