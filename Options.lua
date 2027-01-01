@@ -317,7 +317,7 @@ function GVS.RegisterOptions(onChange)
 		"Sets what is done with recipes you already know. Hide only hides recipes that bind when "
 			.. "picked up. Others can be bought for someone else, and are muted.", choices)
 	Dropdown("decorStyle", "Owned Decor",
-		"Sets what is done with house decor you already own.", choices)
+		"Sets what is done with decor that you own at least one copy of.", choices)
 	Dropdown("ownedLook", "Muted Look", "Sets how muted items look.", {
 		{"gray", "Gray"},
 		{"fade", "Faded"},
