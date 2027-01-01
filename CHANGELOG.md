@@ -10,7 +10,7 @@ First release. Goblin Vendor Shrinker shows a vendor's items as one compact, scr
 - The Buyback tab is a list too.
 - A sort button: by name, price, item quality or usable items first.
 - Four money formats, and comma or space in large numbers.
-- Collected cosmetics and owned decor are faded and grayed out, or can be shown another way or
-  hidden, and items you can't use are highlighted.
+- Cosmetics and heirlooms, known recipes and owned decor are grayed out, or can each be shown
+  normally or hidden, and items you can't use are highlighted.
 - Shift-right-click to buy any number, with Stack and Max buttons, the total price and a
   confirmation for large purchases.

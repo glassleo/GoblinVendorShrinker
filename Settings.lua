@@ -7,9 +7,11 @@ GVS.defaults = {
 	money = "coins",
 	thousands = "comma",
 	unavailableColor = "ffff0000",
-	-- How to show what the player already has: "normal", "gray", "fade", "fadegray" or "hide"
-	learnedStyle = "fadegray",
-	decorStyle = "fadegray",
+	-- What to do with what the player already has: "normal", "gray" or "hide"
+	learnedStyle = "gray", -- cosmetics and heirlooms
+	recipeStyle = "gray",
+	decorStyle = "gray",
+	ownedLook = "fadegray", -- what grayed out means: "gray", "fade" or "fadegray"
 
 	-- When the quantity box asks before buying
 	confirm = true,
@@ -50,15 +52,26 @@ function GVS.Size()
 	return stretched
 end
 
--- `kind` is "learned", "decor" or nil for something the player doesn't have yet
+local CHOICES = {learned = "learnedStyle", recipe = "recipeStyle", decor = "decorStyle"}
+
+-- What the player wants done with things of a kind: "learned", "recipe", "decor" or nil for
+-- something they don't have yet
+function GVS.Choice(kind)
+	return kind and GVS.db[CHOICES[kind]] or "normal"
+end
+
+-- How a listed thing of a kind looks: "normal", "gray", "fade" or "fadegray". Things set to be
+-- hidden that are listed anyway are grayed out.
 function GVS.Style(kind)
-	if kind == "learned" then return GVS.db.learnedStyle end
-	if kind == "decor" then return GVS.db.decorStyle end
-	return "normal"
+	if GVS.Choice(kind) == "normal" then return "normal" end
+	return GVS.db.ownedLook
 end
 
 function GVS.HidesOwned()
-	return GVS.db.learnedStyle == "hide" or GVS.db.decorStyle == "hide"
+	for _, key in pairs(CHOICES) do
+		if GVS.db[key] == "hide" then return true end
+	end
+	return false
 end
 
 function GVS.UnavailableRGB()
@@ -68,6 +81,15 @@ end
 function GVS.LoadSettings()
 	GoblinVendorShrinkerDB = GoblinVendorShrinkerDB or {}
 	GVS.db = setmetatable(GoblinVendorShrinkerDB, {__index = GVS.defaults})
+
+	-- Each kind used to have a look of its own
+	for _, key in ipairs({"learnedStyle", "decorStyle"}) do
+		local old = rawget(GVS.db, key)
+		if old == "fade" or old == "fadegray" then
+			GVS.db.ownedLook = rawget(GVS.db, "ownedLook") or old
+			GVS.db[key] = nil
+		end
+	end
 
 	-- Turning these limits off used to be saved as a value of 0
 	for value, enabled in pairs({confirmCount = "confirmItems", confirmMoney = "confirmPrice"}) do

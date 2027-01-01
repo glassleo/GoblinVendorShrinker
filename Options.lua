@@ -21,6 +21,10 @@ local SAMPLES = {
 		itemID = 232624, currencyID = 1166, amount = 5000,
 	},
 	{
+		name = "Recipe: Hearty Feast", quality = 1, price = 40000, kind = "recipe",
+		texture = "Interface\\Icons\\INV_Scroll_03",
+	},
+	{
 		name = "Ornate Lantern", quality = 1, price = 500000, kind = "decor",
 		texture = "Interface\\Icons\\INV_Misc_Lantern_01",
 	},
@@ -46,7 +50,7 @@ local function CreatePreview()
 		local shown = 0
 		for number, sample in ipairs(SAMPLES) do
 			local row = rows[number]
-			row:SetShown(GVS.Style(sample.kind) ~= "hide")
+			row:SetShown(GVS.Choice(sample.kind) ~= "hide")
 			if row:IsShown() then shown = shown + 1 end
 			row:SetPoint("TOPLEFT", PADDING, -PADDING - math.max(shown - 1, 0) * size.height)
 			row:SetSizing(size)
@@ -214,18 +218,23 @@ function GVS.RegisterOptions(onChange)
 		Register("unavailableColor", "Unavailable Items", Settings.VarType.String),
 		"Sets the highlight color for items you can't use.")
 
-	local styles = {
-		{"normal", "Show Normally"},
-		{"gray", "Gray Out"},
-		{"fade", "Fade Out"},
-		{"fadegray", "Fade and Gray Out"},
-		{"hide", "Hide"},
-	}
-	Dropdown("learnedStyle", "Collected Cosmetics",
-		"Sets how mounts, pets, toys and transmog you have already "
-			.. "collected are shown. Also applies to recipes and heirlooms you already have.",
-		styles)
-	Dropdown("decorStyle", "Owned Decor", "Sets how house decor you already own is shown.", styles)
+	Settings.RegisterInitializer(category,
+		CreateSettingsListSectionHeaderInitializer("Collected Items"))
+
+	local choices = {{"normal", "Show Normally"}, {"gray", "Gray Out"}, {"hide", "Hide"}}
+	Dropdown("learnedStyle", "Cosmetics and Heirlooms",
+		"Sets what is done with mounts, pets, toys, transmog and heirlooms you have already "
+			.. "collected.", choices)
+	Dropdown("recipeStyle", "Known Recipes",
+		"Sets what is done with recipes you already know. Hide only hides recipes that bind when "
+			.. "picked up. Others can be bought for someone else, and are grayed out.", choices)
+	Dropdown("decorStyle", "Owned Decor",
+		"Sets what is done with house decor you already own.", choices)
+	Dropdown("ownedLook", "Grayed Out Look", "Sets how grayed out items look.", {
+		{"gray", "Gray"},
+		{"fade", "Faded"},
+		{"fadegray", "Gray and Faded"},
+	})
 
 	updatePreview = AddPreview(category)
 

@@ -127,10 +127,21 @@ function GVS.OwnsDecor(link)
 	return owned
 end
 
--- Returns "learned", "decor" or nil
+-- Returns "learned", "recipe", "decor" or nil
 function GVS.OwnedKind(link)
-	if GVS.IsLearned(link) then return "learned" end
+	if GVS.IsLearned(link) then
+		local classID = select(12, C_Item.GetItemInfo(link))
+		return classID == Enum.ItemClass.Recipe and "recipe" or "learned"
+	end
 	if GVS.OwnsDecor(link) then return "decor" end
+end
+
+-- Whether the list leaves the item out. A known recipe that doesn't bind when picked up is
+-- still listed, as it can be bought for someone else.
+function GVS.Hides(link)
+	local kind = GVS.OwnedKind(link)
+	if GVS.Choice(kind) ~= "hide" then return false end
+	return kind ~= "recipe" or select(14, C_Item.GetItemInfo(link)) == Enum.ItemBind.OnAcquire
 end
 
 -- A recipe that can't be learned before the previous rank of it
@@ -176,7 +187,7 @@ function GVS.ReadMerchantItem(index, out)
 
 	-- Decor can be bought again, so owning it doesn't change whether it is available
 	local unusable, unavailable = false, false
-	if kind ~= "learned" then
+	if kind ~= "learned" and kind ~= "recipe" then
 		unusable = not (info and info.isPurchasable and info.isUsable)
 		unavailable = unusable or (link ~= nil and GVS.NeedsEarlierRank(link))
 	end

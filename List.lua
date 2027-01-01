@@ -95,7 +95,7 @@ function ListMixin:Filter()
 	local hides = GVS.HidesOwned()
 	for index = 1, GetMerchantNumItems() do
 		local link = GetMerchantItemLink(index)
-		local hidden = hides and link and GVS.Style(GVS.OwnedKind(link)) == "hide"
+		local hidden = hides and link and GVS.Hides(link)
 		if not hidden and (not matches or matches(link)) then
 			self.matches[#self.matches + 1] = index
 		end
