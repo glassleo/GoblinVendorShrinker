@@ -3,8 +3,6 @@ local addonName, GVS = ...
 
 local WIDTH, HEIGHT = 272, 260
 local MARGIN = 12 -- at the sides of what is in the window
--- The quantity rows are left of the middle, to make room for the reset button beside them
-local ROWS = -13
 local ARROW = "Interface\\Buttons\\UI-SpellbookIcon-"
 local NO_LIMIT = 10000 -- when nothing else limits the number
 local LAST_BAG = 5 -- the backpack is 0, the reagent bag 5
@@ -266,7 +264,7 @@ end
 
 local function CreateInput(parent)
 	local input = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-	input:SetSize(132, 22)
+	input:SetSize(140, 22)
 	input:SetAutoFocus(false)
 	input:SetNumeric(true)
 	input:SetMaxLetters(5)
@@ -368,7 +366,7 @@ local function CreateBox()
 	box.header:SetPoint("TOP", 0, -6)
 
 	local input = CreateInput(inset)
-	input:SetPoint("CENTER", inset, "TOP", ROWS + 2, -90)
+	input:SetPoint("CENTER", inset, "TOP", 2, -90)
 	box.input = input
 	GVS.Skin("editbox", input)
 
@@ -377,26 +375,26 @@ local function CreateBox()
 	box.more = CreateArrow(inset, "NextPage", function() Step(1) end)
 	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
 
-	box.stack = CreateButton(inset, "Stack", 96, function(_, button)
+	box.stack = CreateButton(inset, "Stack", 86, function(_, button)
 		local step = StackStep()
 		SetQuantity(box.quantity + (button == "RightButton" and -step or step))
 		ShowStackHelp(box.stack)
 	end)
 	box.stack:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	box.stack:SetPoint("RIGHT", inset, "TOP", ROWS - 2, -118)
+	box.stack:SetPoint("RIGHT", inset, "TOP", -13, -118)
 	box.stack:SetScript("OnEnter", ShowStackHelp)
 	box.stack:SetScript("OnLeave", GameTooltip_Hide)
 
-	box.max = CreateButton(inset, "Maximum", 96, function() SetQuantity(Limit()) end)
-	box.max:SetPoint("LEFT", inset, "TOP", ROWS + 2, -118)
+	box.max = CreateButton(inset, "Maximum", 86, function() SetQuantity(Limit()) end)
+	box.max:SetPoint("LEFT", inset, "TOP", -11, -118)
 	box.max:SetScript("OnEnter", ShowMaxHelp)
 	box.max:SetScript("OnLeave", GameTooltip_Hide)
 
-	-- Back to what the box opened with, one purchase from the vendor. It stands to the right
-	-- of the two quantity rows, halfway between them.
+	-- Back to what the box opened with, one purchase from the vendor. It sits under the
+	-- next arrow, level with the Stack and Maximum buttons.
 	box.reset = CreateFrame("Button", nil, inset)
 	box.reset:SetSize(20, 20)
-	box.reset:SetPoint("LEFT", inset, "TOP", ROWS + 104, -104)
+	box.reset:SetPoint("CENTER", box.more, "CENTER", 0, -28)
 	box.reset:SetNormalAtlas("common-icon-undo")
 	box.reset:SetHighlightAtlas("common-icon-undo", "ADD")
 	box.reset:SetScript("OnClick", function() SetQuantity(box.price.stack) end)
