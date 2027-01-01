@@ -4,7 +4,7 @@ local addonName, GVS = ...
 local WIDTH, HEIGHT = 272, 260
 local MARGIN = 12 -- at the sides of what is in the window
 -- The quantity rows are left of the middle, to make room for the reset button beside them
-local ROWS = -18
+local ROWS = -13
 local ARROW = "Interface\\Buttons\\UI-SpellbookIcon-"
 local NO_LIMIT = 10000 -- when nothing else limits the number
 local LAST_BAG = 5 -- the backpack is 0, the reagent bag 5
@@ -169,8 +169,7 @@ local function SetQuantity(quantity, keepText)
 
 	local changed = box.quantity ~= math.min(box.price.stack, most)
 	box.reset:SetEnabled(changed)
-	box.reset.icon:SetDesaturated(not changed)
-	box.reset.icon:SetAlpha(changed and 1 or 0.5)
+	box.reset:SetAlpha(changed and 1 or 0.4)
 
 	-- The buttons say what they will do
 	box.stack:SetText(stackable and "Stack (" .. GVS.Number(box.maxStack) .. ")" or "Stack")
@@ -393,15 +392,13 @@ local function CreateBox()
 	box.max:SetScript("OnEnter", ShowMaxHelp)
 	box.max:SetScript("OnLeave", GameTooltip_Hide)
 
-	-- Back to what the box opened with, one purchase from the vendor. It is as tall as the two
-	-- rows it stands beside.
-	box.reset = CreateButton(inset, "", 28)
-	box.reset:SetHeight(50)
-	box.reset:SetPoint("LEFT", inset, "TOP", ROWS + 106, -104)
-	box.reset.icon = box.reset:CreateTexture(nil, "OVERLAY")
-	box.reset.icon:SetSize(18, 18)
-	box.reset.icon:SetPoint("CENTER")
-	box.reset.icon:SetAtlas("common-icon-undo")
+	-- Back to what the box opened with, one purchase from the vendor. It stands to the right
+	-- of the two quantity rows, halfway between them.
+	box.reset = CreateFrame("Button", nil, inset)
+	box.reset:SetSize(20, 20)
+	box.reset:SetPoint("LEFT", inset, "TOP", ROWS + 104, -104)
+	box.reset:SetNormalAtlas("common-icon-undo")
+	box.reset:SetHighlightAtlas("common-icon-undo", "ADD")
 	box.reset:SetScript("OnClick", function() SetQuantity(box.price.stack) end)
 	box.reset:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -424,7 +421,7 @@ local function CreateBox()
 
 	GVS.Skin("arrow", box.less, "<")
 	GVS.Skin("arrow", box.more, ">")
-	for _, button in ipairs({box.stack, box.max, box.reset, box.buy}) do
+	for _, button in ipairs({box.stack, box.max, box.buy}) do
 		GVS.Skin("button", button)
 	end
 
