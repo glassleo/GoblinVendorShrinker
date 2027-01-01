@@ -52,7 +52,7 @@ function RowMixin:SetCosts(costs)
 		cost.index, cost.slot = self:GetID(), slot
 		cost:EnableMouse(self.interactive)
 		cost.icon:SetTexture(data.texture)
-		cost.amount:SetFontObject(self.size.priceFont)
+		cost.amount:SetFontObject(GVS.Font(self.size.priceFont))
 		cost.amount:SetText((data.short and SHORT or "") .. GVS.Number(data.amount))
 		cost:SetWidth(cost.amount:GetStringWidth() + COST_GAP + COST_ICON)
 
@@ -72,9 +72,9 @@ function RowMixin:SetSizing(size)
 	self.size = size
 	self:SetHeight(size.height)
 	self.icon:SetSize(size.icon, size.icon)
-	self.label:SetFontObject(size.nameFont)
+	self.label:SetFontObject(GVS.Font(size.nameFont))
 	self.label:SetMaxLines(size.nameLines)
-	self.priceFrame:SetFont(size.priceFont)
+	self.priceFrame:SetFont(GVS.Font(size.priceFont))
 end
 
 function RowMixin:SetShade(shown)
@@ -174,6 +174,8 @@ function GVS.CreateRow(parent, interactive)
 	else
 		row:EnableMouse(false)
 	end
+
+	GVS.Skin("row", row)
 
 	return row
 end

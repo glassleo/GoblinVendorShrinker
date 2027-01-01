@@ -2,6 +2,18 @@ local addonName, GVS = ...
 
 local ROW_WIDTH, PADDING = 296, 4
 local SAMPLE_AMOUNT = 1234567
+local RELOAD = "GOBLINVENDORSHRINKER_RELOAD"
+
+StaticPopupDialogs[RELOAD] = {
+	text = "Reload the interface to use the new style?",
+	button1 = YES,
+	button2 = NO,
+	OnAccept = function() ReloadUI() end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+	preferredIndex = 3,
+}
 
 local SAMPLES = {
 	{
@@ -34,6 +46,7 @@ local function CreatePreview()
 	local box = CreateFrame("Frame", nil, UIParent, "InsetFrameTemplate")
 	box:Hide()
 	box:SetWidth(ROW_WIDTH + PADDING * 2)
+	GVS.Skin("panel", box)
 
 	local rows = {}
 	for number in ipairs(SAMPLES) do
@@ -119,6 +132,16 @@ function GVS.RegisterOptions(onChange)
 	end
 
 	Settings.RegisterInitializer(category, CreateSettingsListSectionHeaderInitializer("Appearance"))
+
+	-- A style is applied when the interface loads
+	local style = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_style", "style",
+		GVS.db, Settings.VarType.String, "Style", GVS.defaults.style)
+	style:SetValueChangedCallback(function() StaticPopup_Show(RELOAD) end)
+	Settings.CreateDropdown(category, style, function()
+		local container = Settings.CreateControlTextContainer()
+		for _, choice in ipairs(GVS.styles) do container:Add(choice[1], choice[2]) end
+		return container:GetData()
+	end, "Match the look of another interface. It doesn't have to be installed.")
 
 	Dropdown("size", "Size", "The size of the rows in the vendor list",
 		{{"small", "Small"}, {"medium", "Medium"}, {"large", "Large"}})

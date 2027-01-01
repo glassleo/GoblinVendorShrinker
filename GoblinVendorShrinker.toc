@@ -5,6 +5,7 @@
 ## Author: Leo
 ## Version: 1.0.0
 ## SavedVariables: GoblinVendorShrinkerDB
+## OptionalDeps: EllesmereUI, ElvUI, GW2_UI, NDui, Aurora
 ## IconTexture: Interface\AddOns\GoblinVendorShrinker\icon.png
 
 ## Category: Inventory
@@ -20,6 +21,7 @@
 ## Category-zhTW: 物品欄
 
 Settings.lua
+Themes.lua
 Money.lua
 Items.lua
 Search.lua

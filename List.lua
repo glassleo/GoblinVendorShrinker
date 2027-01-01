@@ -1,7 +1,8 @@
 -- The scrolling list that takes the place of the vendor's pages
 local addonName, GVS = ...
 
-local WIDTH, HEIGHT = 315, 294
+local HEIGHT = 294
+local MARGIN = 21 -- how much narrower the list is than the vendor window
 local SCROLLBAR_SPACE = 19
 
 
@@ -69,6 +70,7 @@ local function CreateSearchBox(list)
 	box:HookScript("OnTextChanged", function(self)
 		list:SetQuery(self:GetText())
 	end)
+	GVS.Skin("editbox", box)
 	return box
 end
 
@@ -107,7 +109,10 @@ function ListMixin:Draw()
 	self.offset = math.min(self.offset, hidden)
 	self:UpdateScrollBar(size, total, hidden)
 
-	local width = hidden > 0 and WIDTH - SCROLLBAR_SPACE or WIDTH
+	-- Some interfaces make the vendor window wider
+	local full = MerchantFrame:GetWidth() - MARGIN
+	self:SetWidth(full)
+	local width = hidden > 0 and full - SCROLLBAR_SPACE or full
 	for slot = 1, math.max(size.count, #self.rows) do
 		local index = slot <= size.count and self.matches[self.offset + slot]
 		local row = self.rows[slot]
@@ -234,7 +239,7 @@ function GVS.CreateList()
 	-- A child of the buyback button, so it is only shown on the tab for buying
 	local list = Mixin(CreateFrame("Frame", nil, MerchantBuyBackItem), ListMixin)
 	list:Hide()
-	list:SetSize(WIDTH, HEIGHT)
+	list:SetSize(MerchantFrame:GetWidth() - MARGIN, HEIGHT)
 	list:SetPoint("TOPLEFT", MerchantFrame, "TOPLEFT", 8, -67)
 	list.rows, list.matches, list.offset, list.query = {}, {}, 0, ""
 
@@ -244,6 +249,7 @@ function GVS.CreateList()
 	bar.wheelPanScalar = 1 -- the default moves two steps at a time
 	bar:RegisterCallback("OnScroll", list.OnScrolled, list)
 	list.scrollBar = bar
+	GVS.Skin("scrollbar", bar)
 
 	list.searchBox = CreateSearchBox(list)
 
@@ -274,9 +280,11 @@ function GVS.TidyVendorWindow()
 	MerchantPrevPageButton:SetParent(attic)
 	MerchantPageText:SetParent(attic)
 
-	-- Anchored by its far corner, it stays put when switching tabs
-	MerchantBuyBackItem:ClearAllPoints()
-	MerchantBuyBackItem:SetPoint("BOTTOMRIGHT", -7, 33)
+	-- Anchored by its far corner, it stays put when switching tabs. GW2 UI places it itself.
+	if not C_AddOns.IsAddOnLoaded("GW2_UI") then
+		MerchantBuyBackItem:ClearAllPoints()
+		MerchantBuyBackItem:SetPoint("BOTTOMRIGHT", -7, 33)
+	end
 
 	-- The game keeps shrinking the stack size on the buyback button
 	local button = MerchantBuyBackItemItemButton

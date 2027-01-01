@@ -1,10 +1,13 @@
 local addonName, GVS = ...
 
 local function Start()
-	GVS.LoadSettings()
+	local list
+	GVS.LoadStyle(function()
+		if list then list:ApplySettings() end
+	end)
 	GVS.TidyVendorWindow()
 
-	local list = GVS.CreateList()
+	list = GVS.CreateList()
 	GVS.RegisterOptions(function() list:ApplySettings() end)
 
 	-- Picking a class or spec in the vendor's filter changes what is sold
@@ -12,6 +15,11 @@ local function Start()
 		list.offset = 0
 		list:Invalidate()
 	end)
+
+	-- EllesmereUI can put a list of its own in the same place
+	if EllesmereUIDB and EllesmereUIDB.merchantShowAsList then
+		print(GVS.TITLE .. ": turn off EllesmereUI's vendor list view, or the two will overlap.")
+	end
 end
 
 local events = CreateFrame("Frame")
@@ -20,8 +28,12 @@ events:RegisterEvent("PLAYER_LOGOUT")
 events:SetScript("OnEvent", function(self, event, name)
 	if event == "PLAYER_LOGOUT" then
 		GVS.PruneSettings()
+	elseif event == "PLAYER_LOGIN" then
+		-- By now the interfaces we may be matching have set themselves up
+		Start()
 	elseif name == addonName then
 		self:UnregisterEvent("ADDON_LOADED")
-		Start()
+		GVS.LoadSettings()
+		if IsLoggedIn() then Start() else self:RegisterEvent("PLAYER_LOGIN") end
 	end
 end)

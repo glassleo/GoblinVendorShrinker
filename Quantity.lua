@@ -280,7 +280,7 @@ local function CreateTotal(parent)
 	label:SetText("Total")
 
 	total.priceFrame = GVS.CreatePrice(total)
-	total.priceFrame:SetFont("NumberFontNormal")
+	total.priceFrame:SetFont(GVS.Font("NumberFontNormal"))
 	total.priceFrame:SetPoint("RIGHT", -8, 0)
 	total.costs, total.interactive = {}, false
 	total.size = {priceFont = "NumberFontNormal"}
@@ -304,10 +304,14 @@ local function CreateBox()
 	box.itemName:SetPoint("BOTTOMRIGHT", box, "TOPRIGHT", -10, -58)
 	box.itemName:SetMaxLines(2)
 
+	GVS.Skin("window", box)
+	GVS.Skin("close", box.CloseButton)
+
 	local inset = box.Inset
 	local input = CreateInput(inset)
 	input:SetPoint("TOP", 2, -14)
 	box.input = input
+	GVS.Skin("editbox", input)
 
 	box.less = CreateArrow(inset, "PrevPage", function() Step(-1) end)
 	box.less:SetPoint("RIGHT", input, "LEFT", -12, 0)
@@ -338,6 +342,13 @@ local function CreateBox()
 	box.buy:SetPoint("BOTTOMRIGHT", box, "BOTTOM", -1, 4)
 	local cancel = CreateButton(box, "Cancel", 112, function() box:Hide() end)
 	cancel:SetPoint("BOTTOMLEFT", box, "BOTTOM", 1, 4)
+
+	GVS.Skin("arrow", box.less, "<")
+	GVS.Skin("arrow", box.more, ">")
+	GVS.Skin("panel", box.total)
+	for _, button in ipairs({box.stack, box.max, box.buy, cancel}) do
+		GVS.Skin("button", button)
+	end
 
 	box:SetScript("OnEvent", function()
 		Recount()
