@@ -145,6 +145,31 @@ function RowMixin:ShowMerchantItem(index)
 	self:Show()
 end
 
+-- The soft highlight under the mouse that the currency tab's lines have
+local function CreateHover(row)
+	local function Piece(atlas)
+		local piece = row:CreateTexture(nil, "HIGHLIGHT")
+		piece:SetAtlas(atlas)
+		piece:SetAlpha(0.1)
+		return piece
+	end
+
+	local left = Piece("charactercreate-customize-dropdown-linemouseover-side")
+	left:SetPoint("TOPLEFT")
+	left:SetPoint("BOTTOMLEFT")
+	left:SetWidth(6)
+
+	local right = Piece("charactercreate-customize-dropdown-linemouseover-side")
+	right:SetTexCoord(1, 0, 0, 1)
+	right:SetPoint("TOPRIGHT")
+	right:SetPoint("BOTTOMRIGHT")
+	right:SetWidth(6)
+
+	local middle = Piece("charactercreate-customize-dropdown-linemouseover-middle")
+	middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
+	middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+end
+
 -- `interactive` is false for the rows in the options preview
 function GVS.CreateRow(parent, interactive)
 	local row = Mixin(CreateFrame("Button", nil, parent), RowMixin)
@@ -165,8 +190,11 @@ function GVS.CreateRow(parent, interactive)
 	row.priceFrame:SetPoint("RIGHT", -4, 0)
 
 	if interactive then
-		row:SetHighlightTexture("Interface\\HelpFrame\\HelpFrameButton-Highlight")
-		row:GetHighlightTexture():SetTexCoord(0, 1, 0, 0.578125)
+		if GVS.UsesEllesmere() then
+			row:SetHighlightTexture("Interface\\HelpFrame\\HelpFrameButton-Highlight")
+		else
+			CreateHover(row)
+		end
 
 		row:RegisterForClicks("AnyUp")
 		row:RegisterForDrag("LeftButton")

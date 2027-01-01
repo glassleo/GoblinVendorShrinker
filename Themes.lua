@@ -1,6 +1,6 @@
 -- The look that goes with EllesmereUI. Its own skinning functions do the work on our
--- widgets, and the vendor window is laid out as on its own. Otherwise everything keeps
--- the game's look.
+-- widgets, and the vendor window is laid out as on its own. Otherwise the window keeps
+-- the game's look, with a more modern background.
 local addonName, GVS = ...
 
 local active = false -- decided once, when loading
@@ -388,10 +388,26 @@ local function Painter(S)
 	}
 end
 
+-- In the game's look, the vendor window takes the dark background of the character panel's
+-- currency tab, which also takes the place of the stone shelf above the money
+local function ModernWindow()
+	if MerchantFrameInset then
+		local art = MerchantFrameInset:CreateTexture(nil, "BACKGROUND", nil, 1)
+		art:SetAllPoints()
+		art:SetAtlas("character-panel-background")
+	end
+
+	-- The game shows and hides this with the tabs, so it is made see-through instead
+	Invisible(MerchantFrameBottomLeftBorder)
+end
+
 -- Call before creating anything. `onReady` is called when fonts and colors are known.
 function GVS.LoadStyle(onReady)
 	active = Wanted()
-	if not active then return end
+	if not active then
+		ModernWindow()
+		return
+	end
 
 	EllesmereUI.RegisterSkin(addonName, function(S)
 		painter = Painter(S)

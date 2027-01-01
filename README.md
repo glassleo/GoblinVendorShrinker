@@ -46,7 +46,7 @@ The button right of the class filter sorts the vendor by name, price, item quali
 
 ## EllesmereUI
 
-With EllesmereUI enabled, the vendor window takes its look. In its Blizzard window style, and without it, the window looks like the game's own.
+With EllesmereUI enabled, the vendor window takes its look. In its Blizzard window style, and without it, the window keeps the game's frame, with the dark background of the currency tab.
 
 ## Options
 
