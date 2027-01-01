@@ -8,54 +8,6 @@ local SCROLLBAR_SPACE = 19
 
 --[[ Search box ]]
 
-local HELP = { -- {left, right}
-	{"Search by item name"},
-	{" "},
-	{"Also try", "bop  boe  bou  boa  quest"},
-	{" ", "q=epic  q>=3"},
-	{" ", "ilvl>600"},
-	{" ", "t:mail  tt:mount"},
-	{" ", "n:cloth  s:tank"},
-	{"Combine", "a & b: both"},
-	{" ", "a | b: either"},
-	{" ", "!a: not a"},
-}
-
--- The game tooltip is shared by the whole interface, so its fonts are put back afterwards
-local savedFonts = {}
-
-local function RestoreTooltipFonts()
-	for line, font in pairs(savedFonts) do line:SetFontObject(font) end
-	wipe(savedFonts)
-end
-
-local function SetTooltipFont(line, font)
-	if not line or not line:GetFontObject() then return end
-
-	savedFonts[line] = line:GetFontObject()
-	line:SetFontObject(font)
-end
-
-local function ShowSearchHelp(box)
-	RestoreTooltipFonts()
-	GameTooltip:SetOwner(box, "ANCHOR_BOTTOMRIGHT")
-
-	for _, line in ipairs(HELP) do
-		if line[2] then
-			GameTooltip:AddDoubleLine(line[1], line[2], nil, nil, nil, 1, 1, 1)
-		else
-			GameTooltip:AddLine(line[1])
-		end
-	end
-
-	for number = 1, GameTooltip:NumLines() do
-		local font = number == 1 and GameTooltipText or GameTooltipTextSmall
-		SetTooltipFont(_G["GameTooltipTextLeft" .. number], font)
-		SetTooltipFont(_G["GameTooltipTextRight" .. number], font)
-	end
-	GameTooltip:Show()
-end
-
 local function CreateSearchBox(list)
 	local box = CreateFrame("EditBox", nil, list, "SearchBoxTemplate")
 	box:SetSize(105, 22)
@@ -69,12 +21,7 @@ local function CreateSearchBox(list)
 		box:SetWidth(100) -- ends before the class filter
 	end
 
-	-- The template has scripts of its own, so ours are added to them
-	box:HookScript("OnEnter", ShowSearchHelp)
-	box:HookScript("OnLeave", function()
-		GameTooltip:Hide()
-		RestoreTooltipFonts()
-	end)
+	-- The template has a script of its own, so ours is added to it
 	box:HookScript("OnTextChanged", function(self)
 		list:SetQuery(self:GetText())
 	end)
@@ -96,7 +43,7 @@ function ListMixin:Filter()
 	for index = 1, GetMerchantNumItems() do
 		local link = GetMerchantItemLink(index)
 		local hidden = hides and link and GVS.Hides(link)
-		if not hidden and (not matches or matches(link)) then
+		if not hidden and (not matches or matches(GVS.ItemName(index), link)) then
 			self.matches[#self.matches + 1] = index
 		end
 	end

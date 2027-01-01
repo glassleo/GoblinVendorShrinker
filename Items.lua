@@ -161,6 +161,17 @@ end
 
 --[[ The vendor's list ]]
 
+-- The name the item is listed under
+function GVS.ItemName(index)
+	local info = C_MerchantFrame.GetItemInfo(index)
+	if not info then return nil end
+	if info.currencyID then
+		return (CurrencyContainerUtil.GetCurrencyContainerInfo(
+			info.currencyID, info.numAvailable, info.name, info.texture))
+	end
+	return info.name
+end
+
 -- Fills `out` with everything a row needs to show the vendor's item at `index`
 function GVS.ReadMerchantItem(index, out)
 	local info = C_MerchantFrame.GetItemInfo(index)

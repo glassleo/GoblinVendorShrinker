@@ -4,7 +4,7 @@
 
 First release. Goblin Vendor Shrinker shows a vendor's items as one compact, scrolling list.
 
-- Search box with filters for quality, item level, binding, type, tooltip text and equipment sets.
+- Search box that finds items by name, or by how they bind.
 - Small, medium or large rows.
 - Takes the look of EllesmereUI when that is enabled.
 - The Buyback tab is a list too.

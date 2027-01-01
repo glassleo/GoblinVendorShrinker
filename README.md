@@ -26,19 +26,9 @@ The quantity box takes any number you type, even several stacks:
 
 ## Searching
 
-Type part of an item's name or type, or use one of these:
+Type any part of an item's name. With several words, each has to be in the name, in any order.
 
-| Search | Finds |
-| --- | --- |
-| `n:cloth` | items with "cloth" in the name |
-| `t:mail` | items of a type, subtype or slot |
-| `q=epic`, `q>=3` | items by quality |
-| `ilvl>600` | items by item level |
-| `boe`, `bop`, `bou`, `boa`, `quest` | items by how they bind, and quest items |
-| `tt:mount` | items with this text in their tooltip |
-| `s:tank` | items in one of your equipment sets |
-
-Combine them with `&` (both), `|` (either) and `!` (not).
+The words `boe`, `bop`, `bou`, `boa` and `quest` find items by how they bind, and quest items, and can be combined with parts of a name.
 
 ## Sorting
 
