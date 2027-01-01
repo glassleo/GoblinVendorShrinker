@@ -42,13 +42,16 @@ Combine them with `&` (both), `|` (either) and `!` (not).
 
 ## Sorting
 
-The button by the class filter sorts the vendor by name, price, item quality or usable items first. It takes the look of the chosen style.
+The button by the class filter sorts the vendor by name, price, item quality or usable items first.
+
+## EllesmereUI
+
+With EllesmereUI enabled, the vendor window takes its look. In its Blizzard window style, and without it, the window looks like the game's own.
 
 ## Options
 
 You can find these under **Options > AddOns > Goblin Vendor Shrinker**:
 
-- **Style:** Automatic (the default) matches the interface you have installed. Or pick Blizzard, EllesmereUI, ElvUI, GW2 UI, NDui or Aurora yourself.
 - **Size:** small, medium or large rows.
 - **Money format:** coin icons, coins without the copper from 1 gold and the silver from 100 gold, or one of two compact text formats.
 - **Large numbers:** separate thousands with a comma or a space.

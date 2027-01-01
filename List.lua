@@ -59,7 +59,7 @@ end
 local function CreateSearchBox(list)
 	local box = CreateFrame("EditBox", nil, list, "SearchBoxTemplate")
 	box:SetSize(105, 22)
-	if GVS.ActiveStyle() == "ellesmere" then
+	if GVS.UsesEllesmere() then
 		-- There is no portrait in the corner here, so the box lines up with the rows
 		box:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 6, 14)
 		box:SetWidth(156)
@@ -325,13 +325,6 @@ function GVS.CreateList()
 		list.offset = 0
 		list:Invalidate()
 	end)
-
-	-- Guild Wars 2 names the money at the bottom of its vendor window
-	if GVS.ActiveStyle() == "gw2" then
-		local funds = list:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-		funds:SetPoint("RIGHT", MerchantMoneyFrame, "LEFT", -6, 0)
-		funds:SetText("Available funds")
-	end
 
 	list:EnableMouseWheel(true)
 	list:SetScript("OnMouseWheel", function(_, direction)

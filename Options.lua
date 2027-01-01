@@ -76,17 +76,13 @@ local function AddPreview(category)
 		return preview:GetHeight()
 	end
 
-	local function Place()
+	function element:InitFrame(frame)
+		holder = frame
 		preview:SetParent(holder)
 		preview:ClearAllPoints()
 		preview:SetPoint("TOPLEFT", holder, "TOP", -46, 0)
 		preview:Show()
 		preview:Update()
-	end
-
-	function element:InitFrame(frame)
-		holder = frame
-		Place()
 	end
 
 	Settings.RegisterInitializer(category, element)
@@ -96,22 +92,12 @@ local function AddPreview(category)
 		if holder then holder:SetHeight(preview:GetHeight()) end
 	end
 
-	-- A new style needs new rows
-	local function Rebuild()
-		preview:Hide()
-		preview = CreatePreview()
-		if holder then
-			Place()
-			Update()
-		end
-	end
-
-	return Update, Rebuild
+	return Update
 end
 
-function GVS.RegisterOptions(onChange, onStyle)
+function GVS.RegisterOptions(onChange)
 	local category = Settings.RegisterVerticalLayoutCategory(GVS.TITLE)
-	local updatePreview, rebuildPreview
+	local updatePreview
 
 	local function Changed()
 		onChange()
@@ -135,27 +121,6 @@ function GVS.RegisterOptions(onChange, onStyle)
 	end
 
 	Settings.RegisterInitializer(category, CreateSettingsListSectionHeaderInitializer("Appearance"))
-
-	local style = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_style", "style",
-		GVS.db, Settings.VarType.String, "Style", GVS.defaults.style)
-	style:SetValueChangedCallback(function()
-		onStyle()
-		rebuildPreview()
-	end)
-	Settings.CreateDropdown(category, style, function()
-		local container = Settings.CreateControlTextContainer()
-		for _, choice in ipairs(GVS.styles) do
-			local value, label = choice[1], choice[2]
-			-- Say what Automatic has found
-			if value == "auto" then
-				for _, other in ipairs(GVS.styles) do
-					if other[1] == GVS.AutoStyle() then label = label .. ": " .. other[2] end
-				end
-			end
-			container:Add(value, label)
-		end
-		return container:GetData()
-	end, "Match the look of another interface. It doesn't have to be installed.")
 
 	Dropdown("size", "Size", "The size of the rows in the vendor list",
 		{{"small", "Small"}, {"medium", "Medium"}, {"large", "Large"}})
@@ -188,7 +153,7 @@ function GVS.RegisterOptions(onChange, onStyle)
 		styles)
 	Dropdown("decorStyle", "Owned decor", "How to show house decor you already own", styles)
 
-	updatePreview, rebuildPreview = AddPreview(category)
+	updatePreview = AddPreview(category)
 
 	local function Checkbox(key, label, tooltip)
 		Settings.CreateCheckbox(category,

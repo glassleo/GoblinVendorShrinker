@@ -2,26 +2,13 @@ local addonName, GVS = ...
 
 local function Start()
 	local list
-	local function LoadStyle()
-		GVS.LoadStyle(function()
-			if list then list:ApplySettings() end
-		end)
-	end
-
-	-- Everything of ours is built again in the new style
-	local function ChangeStyle()
-		list:Hide()
-		list = nil
-		GVS.DiscardQuantityBox()
-		LoadStyle()
-		list = GVS.CreateList()
-	end
-
-	LoadStyle()
+	GVS.LoadStyle(function()
+		if list then list:ApplySettings() end
+	end)
 	GVS.TidyVendorWindow()
 
 	list = GVS.CreateList()
-	GVS.RegisterOptions(function() list:ApplySettings() end, ChangeStyle)
+	GVS.RegisterOptions(function() list:ApplySettings() end)
 
 	-- Picking a class or spec in the vendor's filter changes what is sold
 	hooksecurefunc("SetMerchantFilter", function()

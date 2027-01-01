@@ -383,8 +383,6 @@ function GVS.OpenQuantityBox(row, index)
 	box.name = info.name or ""
 	box.itemName:SetText("|c" .. hex .. box.name .. "|r")
 	box:SetPortraitToAsset(info.texture)
-	-- GW2 UI shows the picture in a header of its own instead
-	if box.gwHeader then box.gwHeader.windowIcon:SetTexture(info.texture) end
 	Recount()
 
 	box:ClearAllPoints()
@@ -398,12 +396,6 @@ end
 -- Closes the box if it belongs to `row`, or to any row when none is given
 function GVS.CloseQuantityBox(row)
 	if box and box:IsShown() and (not row or box.owner == row) then box:Hide() end
-end
-
--- Drops the box, so the next one is built in the current style
-function GVS.DiscardQuantityBox()
-	GVS.CloseQuantityBox()
-	box = nil
 end
 
 -- Closes everything to do with buying, when the vendor goes away
