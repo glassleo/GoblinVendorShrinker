@@ -175,6 +175,10 @@ local function SetQuantity(quantity, keepText)
 	box.stack:SetEnabled(stackable and most > 0)
 	box.buy:SetEnabled(box.quantity > 0)
 
+	local changed = box.quantity ~= math.min(box.price.stack, most)
+	box.reset:SetEnabled(changed)
+	box.reset:SetAlpha(changed and 1 or 0.4)
+
 	-- The buttons say what they will do
 	box.stack:SetText(stackable and "Stack (" .. GVS.Number(box.maxStack) .. ")" or "Stack")
 	box.max:SetText("Max (" .. GVS.Number(most) .. ")")
@@ -271,7 +275,7 @@ end
 
 local function CreateInput(parent)
 	local input = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-	input:SetSize(90, 22)
+	input:SetSize(80, 22)
 	input:SetAutoFocus(false)
 	input:SetNumeric(true)
 	input:SetMaxLetters(5)
@@ -385,6 +389,20 @@ local function CreateBox()
 	GVS.Skin("editbox", input)
 	box.more = CreateArrow(inset, "NextPage", function() Step(1) end)
 	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
+
+	-- Back to what the box opened with: one purchase from the vendor
+	box.reset = CreateFrame("Button", nil, inset)
+	box.reset:SetSize(20, 20)
+	box.reset:SetPoint("LEFT", box.more, "RIGHT", 4, 0)
+	box.reset:SetNormalAtlas("common-icon-undo")
+	box.reset:SetHighlightAtlas("common-icon-undo", "ADD")
+	box.reset:SetScript("OnClick", function() SetQuantity(box.price.stack) end)
+	box.reset:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText("Reset Quantity")
+		GameTooltip:Show()
+	end)
+	box.reset:SetScript("OnLeave", GameTooltip_Hide)
 
 	box.stack = CreateButton(inset, "Stack", 82, function(_, button)
 		local step = StackStep()
