@@ -457,7 +457,6 @@ local function SeatFooter()
 	PaintSold()
 	local buying = MerchantFrame.selectedTab == 1
 	footerRule:SetShown(buying)
-	footerFunds:SetShown(buying)
 	footerDivider:SetShown(false)
 	if not buying then return end
 
@@ -531,7 +530,18 @@ local function EllesmereFooter()
 	footerRule:SetHeight(1)
 	-- Named as on EllesmereUI's own vendor window
 	footerFunds = layer:CreateFontString(nil, "ARTWORK", GVS.Font("GameFontNormalSmall"))
-	footerFunds:SetPoint("BOTTOMRIGHT", MerchantMoneyFrame, "TOPRIGHT", -10, 5)
+
+	-- The game's money display has larger text, so the money is written like the prices
+	Invisible(MerchantMoneyFrame)
+	local money = GVS.CreatePrice(layer)
+	money:SetFont(GVS.Font("NumberFontNormal"))
+	money:SetPoint("BOTTOMRIGHT", MerchantFrame, "BOTTOMRIGHT", -14, FOOTER_BOTTOM)
+	money:SetPrice(GetMoney())
+	layer:RegisterEvent("PLAYER_MONEY")
+	layer:SetScript("OnEvent", function() money:SetPrice(GetMoney()) end)
+	Note(function() layer:UnregisterAllEvents() end)
+
+	footerFunds:SetPoint("BOTTOMRIGHT", money, "TOPRIGHT", 0, 4)
 	footerFunds:SetTextColor(0.55, 0.55, 0.55)
 	footerFunds:SetText("Available funds")
 	Ours(footerFunds)
@@ -721,16 +731,27 @@ function GVS.Skin(kind, first, second)
 end
 
 -- The name of the font object to use where the game would use `name`
+-- The size of the text in EllesmereUI's own lists, which the user can change
+local function EllesmereTextSize()
+	local bags = EllesmereUI and EllesmereUI._bagsDB
+	return bags and bags.profile and bags.profile.bagListFontSize or 11
+end
+
 function GVS.Font(name)
-	if not fontPath then return name end
+	-- In the EllesmereUI style, prices are no larger than that
+	local price = GVS.ActiveStyle() == "ellesmere" and name:match("^NumberFont")
+	if not fontPath and not price then return name end
 
 	local own = fonts[name]
 	if not own then
 		own = "GoblinVendorShrinker_" .. GVS.ActiveStyle() .. "_" .. name
 		local font = _G[own] or CreateFont(own)
 		font:CopyFontObject(_G[name])
-		local _, size, flags = font:GetFont()
-		font:SetFont(fontPath, size, fontOutline or flags)
+		local path, size, flags = font:GetFont()
+		if price then
+			size = EllesmereTextSize() + (name == "NumberFontNormalLarge" and 2 or 0)
+		end
+		font:SetFont(fontPath or path, size, fontOutline or flags)
 		fonts[name] = own
 	end
 	return own
