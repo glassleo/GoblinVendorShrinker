@@ -31,6 +31,8 @@ function GVS.Buy(index, quantity)
 	if stock > 0 then quantity = math.min(quantity, stock) end
 	if not link or quantity <= 0 then return end
 
+	GVS.FlashBought(index)
+
 	-- Currencies have no stacks, so they are bought all at once
 	local perCall = link:match("currency:") and quantity
 		or math.max(GetMerchantItemMaxStack(index), 1)

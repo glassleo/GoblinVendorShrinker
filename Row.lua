@@ -203,20 +203,21 @@ local function CreateHighlight(row, layer, alpha)
 end
 
 
---[[ The gold mark on the item that the quantity box is open for ]]
+--[[ Gold on a row: held on the item the quantity box is open for, and under a pressed mouse
+     button, and flashing when the item is bought ]]
 
 local marked -- the vendor's index of that item
 local merchantRows = {}
 
-local function CreateMark(row)
+local function CreateGold(row)
 	local pieces
 	if GVS.UsesEllesmere() then
 		local fill = row:CreateTexture(nil, "BACKGROUND")
 		fill:SetAllPoints()
-		fill:SetColorTexture(1, 0.82, 0, 0.12)
+		fill:SetColorTexture(1, 0.82, 0, 0.1)
 		pieces = {fill}
 	else
-		pieces = CreateHighlight(row, "BACKGROUND", 0.3)
+		pieces = CreateHighlight(row, "BACKGROUND", 0.22)
 		for _, piece in ipairs(pieces) do
 			piece:SetDesaturated(true)
 			piece:SetVertexColor(1, 0.82, 0)
@@ -226,9 +227,44 @@ local function CreateMark(row)
 	return pieces
 end
 
+local function SetShownAll(pieces, shown)
+	for _, piece in ipairs(pieces) do piece:SetShown(shown) end
+end
+
 local function ShowMark(row)
-	local shown = row:GetID() == marked
-	for _, piece in ipairs(row.mark) do piece:SetShown(shown) end
+	SetShownAll(row.mark, row:GetID() == marked)
+end
+
+-- Gold that is there only while wanted: `row.flash`
+local function CreateFlash(row)
+	row.flash = CreateGold(row)
+	for _, piece in ipairs(row.flash) do
+		piece:Hide()
+		local group = piece:CreateAnimationGroup()
+		local fade = group:CreateAnimation("Alpha")
+		fade:SetFromAlpha(piece:GetAlpha())
+		fade:SetToAlpha(0)
+		fade:SetDuration(0.5)
+		group:SetScript("OnFinished", function() piece:Hide() end)
+		piece.fade = group
+	end
+end
+
+local function Press(row, down)
+	for _, piece in ipairs(row.flash) do
+		piece.fade:Stop()
+		piece:SetShown(down)
+	end
+end
+
+-- The row of an item that is being bought lights up and fades
+function GVS.FlashBought(index)
+	for _, row in ipairs(merchantRows) do
+		if row:GetID() == index and row:IsShown() then
+			Press(row, true)
+			for _, piece in ipairs(row.flash) do piece.fade:Play() end
+		end
+	end
 end
 
 -- Marks the row showing the vendor's item at `index`, or none
@@ -246,7 +282,7 @@ function RowMixin:ShowMerchantItem(index)
 
 	-- Rows change items as the list scrolls, so the mark goes by the item
 	if not self.mark then
-		self.mark = CreateMark(self)
+		self.mark = CreateGold(self)
 		merchantRows[#merchantRows + 1] = self
 	end
 	ShowMark(self)
@@ -299,6 +335,9 @@ function GVS.CreateRow(parent, interactive)
 		row:SetScript("OnEnter", GVS.OnRowEnter)
 		row:SetScript("OnLeave", GVS.OnRowLeave)
 		row:SetScript("OnHide", GVS.CloseQuantityBox)
+		CreateFlash(row)
+		row:SetScript("OnMouseDown", function(self) Press(self, true) end)
+		row:SetScript("OnMouseUp", function(self) Press(self, false) end)
 	else
 		row:EnableMouse(false)
 	end
