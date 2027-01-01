@@ -59,7 +59,13 @@ end
 local function CreateSearchBox(list)
 	local box = CreateFrame("EditBox", nil, list, "SearchBoxTemplate")
 	box:SetSize(105, 22)
-	box:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 55, 14)
+	if GVS.ActiveStyle() == "ellesmere" then
+		-- There is no portrait in the corner here, so the box lines up with the rows
+		box:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 6, 14)
+		box:SetWidth(154)
+	else
+		box:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 55, 14)
+	end
 
 	-- The template has scripts of its own, so ours are added to them
 	box:HookScript("OnEnter", ShowSearchHelp)

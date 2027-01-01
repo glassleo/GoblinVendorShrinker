@@ -301,6 +301,94 @@ function flat.vendor()
 end
 
 
+--[[ The bottom of the vendor window, as EllesmereUI lays it out ]]
+
+local FOOTER_SIZE, FOOTER_GAP, FOOTER_LEFT, FOOTER_BOTTOM = 30, 5, 10, 33
+local REPAIRS = {
+	"MerchantRepairItemButton", "MerchantRepairAllButton",
+	"MerchantGuildBankRepairButton", "MerchantSellAllJunkButton",
+}
+
+local footerShown = false -- only with the EllesmereUI style
+local footerHooked = false
+
+-- Notes where a region of the game's is, before moving it
+local function NotePlace(region)
+	local width, height = region:GetWidth(), region:GetHeight()
+	local points = {}
+	for number = 1, region:GetNumPoints() or 0 do
+		points[number] = {region:GetPoint(number)}
+	end
+	Note(function()
+		region:ClearAllPoints()
+		for _, point in ipairs(points) do region:SetPoint(unpack(point)) end
+		if width then region:SetSize(width, height) end
+	end)
+end
+
+local function Seat(region, x)
+	region:ClearAllPoints()
+	region:SetPoint("BOTTOMLEFT", MerchantFrame, "BOTTOMLEFT", x, FOOTER_BOTTOM)
+	region:SetSize(FOOTER_SIZE, FOOTER_SIZE)
+end
+
+-- The repair buttons and then the last thing sold, as one row of equal squares
+local function SeatFooter()
+	if not footerShown or MerchantFrame.selectedTab ~= 1 then return end
+
+	local x = FOOTER_LEFT
+	for _, name in ipairs(REPAIRS) do
+		local button = _G[name]
+		if button and button:IsShown() then
+			Seat(button, x)
+			x = x + FOOTER_SIZE + FOOTER_GAP
+		end
+	end
+	Seat(MerchantBuyBackItem, x + FOOTER_GAP)
+end
+
+local function EllesmereFooter()
+	noting = true
+
+	for _, name in ipairs(REPAIRS) do
+		local button = _G[name]
+		if button then
+			NotePlace(button)
+			Fill(button, palette.panel)
+		end
+	end
+
+	-- The buyback slot becomes a square like the others, without its name and price
+	local item, button = MerchantBuyBackItem, MerchantBuyBackItemItemButton
+	NotePlace(item)
+	NotePlace(button)
+	Strip(item)
+	Invisible(MerchantBuyBackItemName)
+	Invisible(MerchantBuyBackItemMoneyFrame)
+	button:ClearAllPoints()
+	button:SetAllPoints(item)
+	Invisible(button:GetNormalTexture())
+	Invisible(button.IconBorder)
+	local icon = MerchantBuyBackItemItemButtonIconTexture
+	NotePlace(icon)
+	icon:ClearAllPoints()
+	icon:SetPoint("TOPLEFT", 1, -1)
+	icon:SetPoint("BOTTOMRIGHT", -1, 1)
+	flat.icon(icon, button)
+
+	noting = false
+
+	footerShown = true
+	if not footerHooked then
+		footerHooked = true
+		-- The game moves its buttons back whenever it refreshes them
+		hooksecurefunc("MerchantFrame_UpdateRepairButtons", SeatFooter)
+		hooksecurefunc("MerchantFrame_UpdateMerchantInfo", SeatFooter)
+	end
+	SeatFooter()
+end
+
+
 --[[ Interfaces that are installed ]]
 
 -- Each one calls `ready` with the functions that replace ours
@@ -487,6 +575,7 @@ local generation = 0 -- so a style that is ready late doesn't replace a newer ch
 
 -- Takes back everything done to the vendor window
 local function Revert()
+	footerShown = false
 	for number = #undo, 1, -1 do undo[number]() end
 	wipe(undo)
 end
@@ -527,6 +616,9 @@ function GVS.LoadStyle(onReady)
 		end
 
 		fontPath = font
+		if style == "ellesmere" then
+			if not pcall(EllesmereFooter) then noting = false end
+		end
 		for _, request in ipairs(waiting) do Paint(request) end
 		onReady()
 	end
