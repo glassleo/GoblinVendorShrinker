@@ -5,7 +5,7 @@ GVS.TITLE = "Goblin Vendor Shrinker"
 GVS.defaults = {
 	size = "medium",
 	masque = true, -- does nothing without Masque
-	masqueLarge = false, -- bigger list icons while Masque skins them
+	largeIcons = false,
 	qualityBorder = true,
 	money = "coins",
 	unavailableColor = "ffff0000",
@@ -94,6 +94,8 @@ function GVS.LoadSettings()
 	end
 
 	GVS.db.thousands = nil -- no longer an option
+	if rawget(GVS.db, "masqueLarge") then GVS.db.largeIcons = true end
+	GVS.db.masqueLarge = nil
 
 	-- Turning these limits off used to be saved as a value of 0
 	for value, enabled in pairs({confirmCount = "confirmItems", confirmMoney = "confirmPrice"}) do

@@ -276,11 +276,6 @@ function GVS.RegisterOptions(onChange)
 		AddBeside(checkbox, CreateSkinButton)
 	end
 
-	local large = Register("masqueLarge", "Larger Icons", Settings.VarType.Boolean)
-	Settings.CreateCheckbox(category, large,
-		"Makes the icons in the vendor list a bit bigger while Masque is in use.")
-		:SetParentInitializer(checkbox, function() return GVS.UsesMasque() and true or false end)
-
 	local border = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_qualityBorder",
 		"qualityBorder", GVS.db, Settings.VarType.Boolean, "Quality Borders",
 		GVS.defaults.qualityBorder)
@@ -295,6 +290,9 @@ function GVS.RegisterOptions(onChange)
 
 	Dropdown("size", "Size", "Sets the size of the rows in the vendor list.",
 		{{"small", "Small"}, {"medium", "Medium"}, {"large", "Large"}})
+
+	local large = Register("largeIcons", "Larger Icons", Settings.VarType.Boolean)
+	Settings.CreateCheckbox(category, large, "Makes the icons in the vendor list a bit bigger.")
 
 	local formats = {}
 	for _, format in ipairs(GVS.moneyFormats) do

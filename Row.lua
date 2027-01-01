@@ -96,16 +96,15 @@ function RowMixin:SetSizing(size)
 	self.size = size
 	self:SetHeight(size.height)
 	self:SetIconButton(GVS.UsesMasque())
+	local icon = size.icon
+	if GVS.db.largeIcons then -- as far as the row has room
+		icon = math.min(math.floor(icon * 1.2 + 0.5), math.floor(size.height) - 1)
+	end
 	if self.iconButton then
-		local icon = size.icon
-		-- A skin's frame takes some of the room, so the player may give the icon more
-		if GVS.db.masqueLarge then
-			icon = math.min(math.floor(icon * 1.15 + 0.5), size.height - 2)
-		end
 		self.iconButton:SetSize(icon, icon)
 		GVS.MasqueResize(self.iconButton)
 	end
-	self.plainIcon:SetSize(size.icon, size.icon)
+	self.plainIcon:SetSize(icon, icon)
 	self.label:SetFontObject(GVS.Font(size.nameFont))
 	self.label:SetMaxLines(size.nameLines)
 	self.priceFrame:SetFont(GVS.Font(size.priceFont))
