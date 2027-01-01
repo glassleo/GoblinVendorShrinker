@@ -144,6 +144,21 @@ function GVS.Hides(link)
 	return kind ~= "recipe" or select(14, C_Item.GetItemInfo(link)) == Enum.ItemBind.OnAcquire
 end
 
+-- Moves what the player already has behind the rest, keeping the order within both
+function GVS.KnownLast(indexes)
+	local known, count = {}, 0
+	for _, index in ipairs(indexes) do
+		local link = GetMerchantItemLink(index)
+		if link and GVS.OwnedKind(link) then
+			known[#known + 1] = index
+		else
+			count = count + 1
+			indexes[count] = index
+		end
+	end
+	for number, index in ipairs(known) do indexes[count + number] = index end
+end
+
 -- A recipe that can't be learned before the previous rank of it
 function GVS.NeedsEarlierRank(link)
 	local answer = missingRank[link]

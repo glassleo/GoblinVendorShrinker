@@ -48,6 +48,7 @@ function ListMixin:Filter()
 		end
 	end
 	GVS.Sort(self.matches)
+	if GVS.db.knownLast then GVS.KnownLast(self.matches) end
 	self.listed = GetMerchantNumItems()
 	self.stale = false
 end
@@ -220,14 +221,16 @@ end
 local function OnEvent(list, event)
 	if event == "GET_ITEM_INFO_RECEIVED" then
 		-- Only a search or hiding depends on item data for what is listed
-		if list.query ~= "" or GVS.HidesOwned() or GVS.SortMode() == "quality" then list.stale = true end
+		if list.query ~= "" or GVS.HidesOwned() or GVS.db.knownLast or GVS.SortMode() == "quality" then
+			list.stale = true
+		end
 		list:QueueDraw()
 	elseif event == "MERCHANT_UPDATE" or event == "MERCHANT_FILTER_ITEM_UPDATE" then
 		GVS.ForgetPlayerState()
 		list:Invalidate()
 	else
 		GVS.ForgetPlayerState()
-		if GVS.HidesOwned() then list.stale = true end
+		if GVS.HidesOwned() or GVS.db.knownLast then list.stale = true end
 		list:QueueDraw()
 	end
 end

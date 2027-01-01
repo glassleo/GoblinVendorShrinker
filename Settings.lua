@@ -12,6 +12,7 @@ GVS.defaults = {
 	learnedStyle = "gray", -- cosmetics and heirlooms
 	recipeStyle = "gray",
 	decorStyle = "gray",
+	knownLast = false, -- known and owned items go to the bottom of the list
 	ownedLook = "fadegray", -- what grayed out means: "gray", "fade" or "fadegray"
 
 	-- When the quantity box asks before buying

@@ -319,6 +319,11 @@ function GVS.RegisterOptions(onChange)
 		{"fadegray", "Gray and Faded"},
 	})
 
+	Settings.CreateCheckbox(category,
+		Register("knownLast", "Known Items Last", Settings.VarType.Boolean),
+		"Moves items you have already collected, learned or own as decor to the bottom of the "
+			.. "vendor list.")
+
 	updatePreview = AddPreview(layout)
 
 	local function Checkbox(key, label, tooltip)
