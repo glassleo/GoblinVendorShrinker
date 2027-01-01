@@ -237,8 +237,9 @@ local function ShowStackHelp(button)
 
 	local step, rest = StackStep()
 	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-	GameTooltip:AddDoubleLine("Click to add", Number(step))
-	GameTooltip:AddDoubleLine("Right-click to remove", Number(step))
+	GameTooltip:AddDoubleLine("Click to set", Number(box.maxStack))
+	GameTooltip:AddDoubleLine("Shift-Click to add", Number(step))
+	GameTooltip:AddDoubleLine("Shift-Right Click to remove", Number(step))
 	GameTooltip:AddDoubleLine("Stack size", Number(box.maxStack), 1, 1, 1, 1, 1, 1)
 	if rest > 0 then
 		GameTooltip:AddDoubleLine("Fills up a stack", Number(rest), 1, 1, 1, 1, 1, 1)
@@ -428,8 +429,12 @@ local function CreateBox()
 	box.more:SetPoint("LEFT", input, "RIGHT", 4, 0)
 
 	box.stack = CreateSquareButton(inset, "Stack", 80, function(_, button)
-		local step = StackStep()
-		SetQuantity(box.quantity + (button == "RightButton" and -step or step))
+		if IsShiftKeyDown() then
+			local step = StackStep()
+			SetQuantity(box.quantity + (button == "RightButton" and -step or step))
+		elseif button == "LeftButton" then
+			SetQuantity(box.maxStack)
+		end
 		ShowStackHelp(box.stack)
 	end)
 	box.stack:RegisterForClicks("LeftButtonUp", "RightButtonUp")
