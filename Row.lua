@@ -213,10 +213,10 @@ local function CreateMark(row)
 	if GVS.UsesEllesmere() then
 		local fill = row:CreateTexture(nil, "BACKGROUND")
 		fill:SetAllPoints()
-		fill:SetColorTexture(1, 0.82, 0, 0.25)
+		fill:SetColorTexture(1, 0.82, 0, 0.12)
 		pieces = {fill}
 	else
-		pieces = CreateHighlight(row, "BACKGROUND", 0.6)
+		pieces = CreateHighlight(row, "BACKGROUND", 0.3)
 		for _, piece in ipairs(pieces) do
 			piece:SetDesaturated(true)
 			piece:SetVertexColor(1, 0.82, 0)
