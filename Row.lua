@@ -85,6 +85,9 @@ function RowMixin:SetShade(shown)
 	self.shade:SetGradient("HORIZONTAL", CreateColor(r, g, b, 0.3), CreateColor(r, g, b, 0))
 end
 
+-- The quantity box shows its total the same way
+GVS.LayOutCosts = RowMixin.SetCosts
+
 -- `item` is a table like the ones from GVS.ReadMerchantItem
 function RowMixin:Display(item, costs)
 	local gray = item.learned and GVS.db.grayLearned

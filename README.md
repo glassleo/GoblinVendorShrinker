@@ -10,10 +10,19 @@ It is inspired by [Gnomish Vendor Shrinker](https://github.com/TekNoLogic/Gnomis
 
 - **Click** to buy an item.
 - **Alt-click** to buy a full stack, or as many as a limited-stock vendor has left.
-- **Shift-right-click** to choose how many to buy.
+- **Shift-right-click** to choose how many to buy, in a box that shows the total price.
 - **Ctrl-click** and **shift-click** work as usual, to preview an item or link it in chat.
 
 Items you can't use are highlighted in red, or in a color you pick in the options. Recipes, mounts, pets, toys, cosmetics and heirlooms you already have are grayed out.
+
+## Buying many
+
+The quantity box takes any number you type, even several stacks:
+
+- **+** and **-**, or the arrow keys, go up and down by the vendor's stack size.
+- **Stack** adds a stack, or what it takes to fill up one in your bags. Right-click to remove.
+- **Max** picks as many as you can afford, carry and get from the vendor.
+- Large purchases are confirmed first. You can choose what counts as large in the options.
 
 ## Searching
 
@@ -40,6 +49,7 @@ You can find these under **Options > AddOns > Goblin Vendor Shrinker**:
 - **Large numbers:** separate thousands with a comma or a space.
 - **Unavailable items:** the highlight color for items you can't use.
 - **Gray out learned items:** turn off the gray names and icons for items you already have.
+- **Large purchases:** when to ask before buying: more than a stack, a number of items, a gold price, or other currencies.
 
 ## Issues
 

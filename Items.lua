@@ -194,6 +194,7 @@ function GVS.ReadCosts(index, out)
 		out[slot] = {
 			texture = texture,
 			amount = amount,
+			owned = owned or 0,
 			short = (link or currencyName) and (owned or 0) < amount or false,
 		}
 	end

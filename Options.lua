@@ -136,5 +136,35 @@ function GVS.RegisterOptions(onChange)
 		"Show items you have already learned or collected in gray")
 
 	updatePreview = AddPreview(category)
+
+	local function Checkbox(key, label, tooltip)
+		Settings.CreateCheckbox(category,
+			Register(key, label, Settings.VarType.Boolean), tooltip)
+	end
+
+	local function Limit(key, label, tooltip, values, format)
+		local setting = Register(key, label, Settings.VarType.Number)
+		Settings.CreateDropdown(category, setting, function()
+			local container = Settings.CreateControlTextContainer()
+			container:Add(0, "Never")
+			for _, value in ipairs(values) do container:Add(value, format(value)) end
+			return container:GetData()
+		end, tooltip)
+	end
+
+	Settings.RegisterInitializer(category,
+		CreateSettingsListSectionHeaderInitializer("Large purchases"))
+
+	Checkbox("confirm", "Ask before large purchases",
+		"Ask before the quantity box buys a lot, by the rules below")
+	Checkbox("confirmStack", "More than one stack", "Ask when buying more than a full stack")
+	Limit("confirmCount", "More items than", "Ask when buying more than this many",
+		{20, 50, 100, 200, 500, 1000, 5000},
+		function(count) return GVS.Number(count) end)
+	Limit("confirmMoney", "Price over", "Ask when the gold price is higher than this",
+		{100000, 500000, 1000000, 5000000, 10000000, 50000000, 100000000, 500000000},
+		function(copper) return GVS.Number(copper / 10000) .. " gold" end)
+	Checkbox("confirmCurrency", "Paying with anything but gold",
+		"Ask when the price includes other currencies or items")
 	Settings.RegisterAddOnCategory(category)
 end

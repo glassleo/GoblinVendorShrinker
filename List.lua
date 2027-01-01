@@ -202,6 +202,7 @@ local function OnShow(list)
 end
 
 local function OnHide(list)
+	GVS.StopBuying()
 	list:UnregisterAllEvents()
 	list:SetScript("OnUpdate", nil)
 end

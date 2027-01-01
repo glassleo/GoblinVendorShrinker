@@ -25,6 +25,7 @@ Items.lua
 Search.lua
 Buying.lua
 Row.lua
+Quantity.lua
 List.lua
 Options.xml
 Options.lua

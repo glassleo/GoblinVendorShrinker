@@ -1,19 +1,41 @@
 -- What clicking, dragging and hovering a row does
 local addonName, GVS = ...
 
-local SPLIT_LIMIT = 250
+local DELAY = 0.15 -- the server drops purchases that come too fast
+
+local queue = {}
+local waiting = false
+
+-- Buys the next stack in line, then waits before the one after
+local function BuyNext()
+	local order = queue[1]
+	if not order or GetMerchantItemLink(order.index) ~= order.link then
+		wipe(queue)
+		waiting = false
+		return
+	end
+
+	local amount = math.min(order.left, order.perCall)
+	BuyMerchantItem(order.index, amount)
+	order.left = order.left - amount
+	if order.left <= 0 then table.remove(queue, 1) end
+
+	waiting = true
+	C_Timer.After(DELAY, BuyNext)
+end
 
 function GVS.Buy(index, quantity)
+	local link = GetMerchantItemLink(index)
 	local info = C_MerchantFrame.GetItemInfo(index)
 	local stock = info and info.numAvailable or -1
 	if stock > 0 then quantity = math.min(quantity, stock) end
+	if not link or quantity <= 0 then return end
 
-	local perCall = math.max(GetMerchantItemMaxStack(index), 1)
-	while quantity > 0 do
-		local amount = math.min(quantity, perCall)
-		BuyMerchantItem(index, amount)
-		quantity = quantity - amount
-	end
+	-- Currencies have no stacks, so they are bought all at once
+	local perCall = link:match("currency:") and quantity
+		or math.max(GetMerchantItemMaxStack(index), 1)
+	queue[#queue + 1] = {index = index, link = link, left = quantity, perCall = perCall}
+	if not waiting then BuyNext() end
 end
 
 local function BuyVendorStack(index)
@@ -46,27 +68,6 @@ local function NeedsConfirmation(index)
 		end
 	end
 	return false
-end
-
-
---[[ The quantity box ]]
-
--- The index is kept from when the box opened, since the row may have scrolled since then
-local function OnSplit(owner, quantity)
-	GVS.Buy(owner.splitIndex, quantity)
-end
-
-function GVS.OpenQuantityBox(owner, index)
-	if not GetMerchantItemLink(index) then return end
-
-	owner.splitIndex, owner.SplitStack = index, OnSplit
-	StackSplitFrame:OpenStackSplitFrame(SPLIT_LIMIT, owner, "LEFT", "RIGHT")
-end
-
-function GVS.CloseQuantityBox(owner)
-	if StackSplitFrame.owner == owner and StackSplitFrame:IsShown() then
-		StackSplitFrame:Hide()
-	end
 end
 
 

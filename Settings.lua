@@ -8,6 +8,13 @@ GVS.defaults = {
 	thousands = "comma",
 	unavailableColor = "ffff0000",
 	grayLearned = true,
+
+	-- When the quantity box asks before buying. 0 turns a limit off.
+	confirm = true,
+	confirmStack = false,
+	confirmCount = 200,
+	confirmMoney = 1000 * 10000, -- in copper
+	confirmCurrency = true,
 }
 
 -- The rows always fill the same height, so bigger rows means fewer of them
