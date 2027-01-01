@@ -327,7 +327,19 @@ local function EllesmereRow(row)
 end
 
 
---[[ The bottom of the vendor window, as EllesmereUI lays it out ]]
+-- The arrows are faded away in this style, so the thumb may travel over their places too
+local function FullTrack(bar)
+	if not bar.Track then return end
+
+	if bar.Back then bar.Back:Hide() end
+	if bar.Forward then bar.Forward:Hide() end
+	bar.Track:ClearAllPoints()
+	bar.Track:SetPoint("TOP", bar, "TOP")
+	bar.Track:SetPoint("BOTTOM", bar, "BOTTOM")
+end
+
+
+--[[ The vendor window as EllesmereUI lays it out ]]
 
 local FOOTER_SIZE, FOOTER_GAP, FOOTER_LEFT, FOOTER_ICON = 30, 5, 10, 23
 local FOOTER_BOTTOM, CURRENCY_BOTTOM = 12, 35 -- higher when the vendor also shows currencies
@@ -428,8 +440,19 @@ local function Seat(region, x, bottom)
 end
 
 -- The repair buttons, a divider and the last thing sold, as one row of equal squares
+local function SeatFilter()
+	local filter = MerchantFrame.FilterDropdown
+	if not filter then return end
+
+	filter:ClearAllPoints()
+	filter:SetPoint("RIGHT", MerchantFrame, "TOPRIGHT", -11, -42)
+	filter:SetSize(120, 22)
+end
+
 local function SeatFooter()
 	if not footerShown then return end
+
+	SeatFilter()
 
 	PaintSold()
 	local buying = MerchantFrame.selectedTab == 1
@@ -498,6 +521,7 @@ local function EllesmereFooter()
 	button:ClearAllPoints()
 	button:SetAllPoints(item)
 	sold = CreateSold(button)
+	if MerchantFrame.FilterDropdown then NotePlace(MerchantFrame.FilterDropdown) end
 
 	-- EllesmereUI fades every texture on the window it skins, so the lines get a frame of their own
 	local layer = CreateFrame("Frame", nil, MerchantFrame)
@@ -758,6 +782,11 @@ function GVS.LoadStyle(onReady)
 		fontPath, fontOutline = font, outline
 		if style == "ellesmere" then
 			painter.row = EllesmereRow
+			local skin = painter.scrollbar
+			painter.scrollbar = function(bar)
+				skin(bar)
+				FullTrack(bar)
+			end
 			if not pcall(EllesmereFooter) then noting = false end
 		end
 		for _, request in ipairs(waiting) do Paint(request) end
