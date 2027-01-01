@@ -381,20 +381,20 @@ local function CreateBox()
 		ShowStackHelp(box.stack)
 	end)
 	box.stack:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	box.stack:SetPoint("RIGHT", inset, "TOP", -13, -118)
+	box.stack:SetPoint("RIGHT", inset, "TOP", -14, -118)
 	box.stack:SetScript("OnEnter", ShowStackHelp)
 	box.stack:SetScript("OnLeave", GameTooltip_Hide)
 
 	box.max = CreateButton(inset, "Maximum", 86, function() SetQuantity(Limit()) end)
-	box.max:SetPoint("LEFT", inset, "TOP", -11, -118)
+	box.max:SetPoint("LEFT", inset, "TOP", 14, -118)
 	box.max:SetScript("OnEnter", ShowMaxHelp)
 	box.max:SetScript("OnLeave", GameTooltip_Hide)
 
-	-- Back to what the box opened with, one purchase from the vendor. It sits under the
-	-- next arrow, level with the Stack and Maximum buttons.
+	-- Back to what the box opened with, one purchase from the vendor. It sits between
+	-- the Stack and Maximum buttons.
 	box.reset = CreateFrame("Button", nil, inset)
 	box.reset:SetSize(20, 20)
-	box.reset:SetPoint("CENTER", box.more, "CENTER", 0, -28)
+	box.reset:SetPoint("CENTER", inset, "TOP", 0, -118)
 	box.reset:SetNormalAtlas("common-icon-undo")
 	box.reset:SetHighlightAtlas("common-icon-undo", "ADD")
 	box.reset:SetScript("OnClick", function() SetQuantity(box.price.stack) end)
