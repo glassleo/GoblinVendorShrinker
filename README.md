@@ -10,8 +10,8 @@ It is inspired by [Gnomish Vendor Shrinker](https://github.com/TekNoLogic/Gnomis
 
 - **Click** to buy an item.
 - **Alt-click** to buy a full stack, or as many as a limited-stock vendor has left.
-- **Shift-right-click** to choose how many to buy, in a box that shows the total price.
-- **Ctrl-click** and **shift-click** work as usual, to preview an item or link it in chat.
+- **Shift-click** to choose how many to buy, in a box that shows the total price.
+- **Ctrl-click** previews an item as usual, and shift-click links it in chat while you are typing.
 
 Items you can't use are highlighted in red, or in a color you pick in the options. Recipes, mounts, pets, toys, cosmetics and heirlooms you already have, and house decor you own, are faded and grayed out unless you choose otherwise.
 

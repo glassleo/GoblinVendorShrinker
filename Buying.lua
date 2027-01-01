@@ -82,7 +82,12 @@ function GVS.OnRowClick(row, button)
 	elseif button == "RightButton" and IsShiftKeyDown() then
 		GVS.OpenQuantityBox(row, index)
 	elseif IsModifiedClick() then
-		HandleModifiedItemClick(GetMerchantItemLink(index))
+		-- As on the game's own buttons: linking in chat or trying on comes first, and
+		-- otherwise Shift-Click asks how many
+		if not HandleModifiedItemClick(GetMerchantItemLink(index))
+			and IsModifiedClick("SPLITSTACK") then
+			GVS.OpenQuantityBox(row, index)
+		end
 	elseif barter and NeedsConfirmation(index) then
 		MerchantFrame_ConfirmExtendedItemCost(row)
 	else
