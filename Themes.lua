@@ -50,6 +50,22 @@ local PALETTES = {
 local palette
 local drawn = setmetatable({}, {__mode = "k"}) -- nothing is stored on the game's frames
 
+-- Our own widgets are simply built again when the style changes. The game's vendor window
+-- stays, so what we do to it is noted down to be undone.
+local undo = {}
+local noting = false
+
+local function Note(revert)
+	if noting then undo[#undo + 1] = revert end
+end
+
+-- Remembers that a region is one of ours
+local function Ours(region)
+	drawn[region] = true
+	Note(function() region:Hide() end)
+	return region
+end
+
 local function Edges(owner, around, color)
 	local edges = {}
 	for _, side in ipairs({"TOP", "BOTTOM", "LEFT", "RIGHT"}) do
@@ -64,8 +80,7 @@ local function Edges(owner, around, color)
 			edge:SetPoint("BOTTOM" .. side, around)
 			edge:SetWidth(1)
 		end
-		edges[#edges + 1] = edge
-		drawn[edge] = true
+		edges[#edges + 1] = Ours(edge)
 	end
 	return edges
 end
@@ -77,9 +92,10 @@ local function Fill(frame, color)
 	local back = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
 	back:SetAllPoints()
 	back:SetColorTexture(unpack(color))
-	drawn[back] = true
+	Ours(back)
 
 	drawn[frame] = Edges(frame, frame, palette.border)
+	Note(function() drawn[frame] = nil end)
 	return drawn[frame]
 end
 
@@ -88,7 +104,11 @@ local function Color(edges, color)
 end
 
 local function Invisible(region)
-	if region then region:SetAlpha(0) end
+	if not region then return end
+
+	local alpha = region:GetAlpha()
+	Note(function() region:SetAlpha(alpha) end)
+	region:SetAlpha(0)
 end
 
 -- Hides the game's art on a frame, but not its text
@@ -118,6 +138,7 @@ local function Label(button, text)
 	local label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
 	label:SetPoint("CENTER")
 	label:SetText(text)
+	Ours(label)
 end
 
 local flat = {}
@@ -158,7 +179,7 @@ function flat.scrollbar(bar)
 		local strip = thumb:CreateTexture(nil, "ARTWORK")
 		strip:SetAllPoints()
 		strip:SetColorTexture(palette.accent[1], palette.accent[2], palette.accent[3], 0.8)
-		drawn[strip] = true
+		Ours(strip)
 	end
 end
 
@@ -174,6 +195,8 @@ function flat.arrow(button, text)
 end
 
 function flat.icon(texture, owner)
+	local coords = {texture:GetTexCoord()}
+	Note(function() texture:SetTexCoord(unpack(coords)) end)
 	texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	Edges(owner, texture, palette.border)
 end
@@ -188,8 +211,14 @@ function flat.row(row)
 end
 
 -- The tabs under the vendor window, with a line under the selected one
+local tabLines = {}
+local tabsHooked = false
+
+local function MarkTab()
+	for id, line in pairs(tabLines) do line:SetShown(id == MerchantFrame.selectedTab) end
+end
+
 local function FlatTabs()
-	local lines = {}
 	for _, tab in ipairs({MerchantFrameTab1, MerchantFrameTab2}) do
 		Strip(tab)
 		Fill(tab, palette.back)
@@ -199,15 +228,15 @@ local function FlatTabs()
 		line:SetPoint("BOTTOMRIGHT", -1, 1)
 		line:SetHeight(2)
 		line:SetColorTexture(unpack(palette.accent))
-		drawn[line] = true
-		lines[tab:GetID()] = line
+		tabLines[tab:GetID()] = Ours(line)
 	end
+	Note(function() wipe(tabLines) end)
 
-	local function Mark()
-		for id, line in pairs(lines) do line:SetShown(id == MerchantFrame.selectedTab) end
+	if not tabsHooked then
+		hooksecurefunc("PanelTemplates_SetTab", MarkTab)
+		tabsHooked = true
 	end
-	hooksecurefunc("PanelTemplates_SetTab", Mark)
-	Mark()
+	MarkTab()
 end
 
 -- The whole vendor window, for when no other interface is skinning it
@@ -233,10 +262,15 @@ end
 -- Each one calls `ready` with the functions that replace ours
 local hosts = {}
 
+-- EllesmereUI takes one registration, so keep what it hands over for later changes
+local ellesmere -- its skinning functions
+local ellesmereWaiting -- called when they arrive
+local ellesmereRegistered = false
+
 function hosts.ellesmere(ready)
 	if not (EllesmereUI and EllesmereUI.RegisterSkin) then return false end
 
-	EllesmereUI.RegisterSkin(addonName, function(S)
+	ellesmereWaiting = function(S)
 		local r, g, b = S.GetAccentColor()
 		palette.accent = {r, g, b}
 		ready({
@@ -252,7 +286,17 @@ function hosts.ellesmere(ready)
 			arrow = S.PageButton,
 			icon = function(texture, owner) S.SquareIcon(texture, owner) end,
 		}, (S.GetFont()))
-	end)
+	end
+
+	if ellesmere then
+		ellesmereWaiting(ellesmere)
+	elseif not ellesmereRegistered then
+		ellesmereRegistered = true
+		EllesmereUI.RegisterSkin(addonName, function(S)
+			ellesmere = S
+			if ellesmereWaiting then ellesmereWaiting(S) end
+		end)
+	end
 	return true
 end
 
@@ -328,10 +372,12 @@ local function Paint(request)
 	local own = painter[kind]
 	if own == nil then return end
 
+	noting = kind == "vendor"
 	-- If the other interface has changed its functions, draw it ourselves instead
 	if not pcall(own, first, second) and own ~= flat[kind] and flat[kind] then
 		pcall(flat[kind], first, second)
 	end
+	noting = false
 end
 
 -- Paints a widget in the chosen style. Does nothing with the default style.
@@ -349,8 +395,8 @@ function GVS.Font(name)
 
 	local own = fonts[name]
 	if not own then
-		own = "GoblinVendorShrinker" .. name
-		local font = CreateFont(own)
+		own = "GoblinVendorShrinker_" .. GVS.db.style .. "_" .. name
+		local font = _G[own] or CreateFont(own)
 		font:CopyFontObject(_G[name])
 		local _, size, flags = font:GetFont()
 		font:SetFont(fontPath, size, flags)
@@ -359,14 +405,37 @@ function GVS.Font(name)
 	return own
 end
 
--- Call before creating anything. `onReady` is called when fonts and colors are known.
+local generation = 0 -- so a style that is ready late doesn't replace a newer choice
+
+-- Takes back everything done to the vendor window
+local function Revert()
+	for number = #undo, 1, -1 do undo[number]() end
+	wipe(undo)
+end
+
+-- Call before creating anything, also after a change of style. `onReady` is called when
+-- fonts and colors are known.
 function GVS.LoadStyle(onReady)
+	Revert()
+	generation = generation + 1
+	local loading = generation
+	painter, fontPath = nil, nil
+	wipe(waiting)
+	wipe(fonts)
+
 	local style = GVS.db.style
-	palette = PALETTES[style]
-	if not palette then return end
+	local colors = PALETTES[style]
+	if not colors then
+		palette = nil
+		return
+	end
+	palette = {}
+	for key, value in pairs(colors) do palette[key] = value end
 	palette.accent = palette.accent or ClassColor()
 
 	local function Ready(functions, font, isOwn)
+		if loading ~= generation then return end
+
 		painter = {}
 		for kind, paint in pairs(flat) do painter[kind] = paint end
 		for kind, paint in pairs(functions) do painter[kind] = paint end

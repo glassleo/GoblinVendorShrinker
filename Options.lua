@@ -2,19 +2,6 @@ local addonName, GVS = ...
 
 local ROW_WIDTH, PADDING = 296, 4
 local SAMPLE_AMOUNT = 1234567
-local RELOAD = "GOBLINVENDORSHRINKER_RELOAD"
-
-StaticPopupDialogs[RELOAD] = {
-	text = "Reload the interface to use the new style?",
-	button1 = YES,
-	button2 = NO,
-	OnAccept = function() ReloadUI() end,
-	timeout = 0,
-	whileDead = true,
-	hideOnEscape = true,
-	preferredIndex = 3,
-}
-
 local SAMPLES = {
 	{
 		name = "Refreshing Spring Water", quality = 1, price = 25,
@@ -89,26 +76,42 @@ local function AddPreview(category)
 		return preview:GetHeight()
 	end
 
-	function element:InitFrame(frame)
-		holder = frame
-		preview:SetParent(frame)
+	local function Place()
+		preview:SetParent(holder)
 		preview:ClearAllPoints()
-		preview:SetPoint("TOPLEFT", frame, "TOP", -46, 0)
+		preview:SetPoint("TOPLEFT", holder, "TOP", -46, 0)
 		preview:Show()
 		preview:Update()
 	end
 
+	function element:InitFrame(frame)
+		holder = frame
+		Place()
+	end
+
 	Settings.RegisterInitializer(category, element)
 
-	return function()
+	local function Update()
 		preview:Update()
 		if holder then holder:SetHeight(preview:GetHeight()) end
 	end
+
+	-- A new style needs new rows
+	local function Rebuild()
+		preview:Hide()
+		preview = CreatePreview()
+		if holder then
+			Place()
+			Update()
+		end
+	end
+
+	return Update, Rebuild
 end
 
-function GVS.RegisterOptions(onChange)
+function GVS.RegisterOptions(onChange, onStyle)
 	local category = Settings.RegisterVerticalLayoutCategory(GVS.TITLE)
-	local updatePreview
+	local updatePreview, rebuildPreview
 
 	local function Changed()
 		onChange()
@@ -133,10 +136,12 @@ function GVS.RegisterOptions(onChange)
 
 	Settings.RegisterInitializer(category, CreateSettingsListSectionHeaderInitializer("Appearance"))
 
-	-- A style is applied when the interface loads
 	local style = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_style", "style",
 		GVS.db, Settings.VarType.String, "Style", GVS.defaults.style)
-	style:SetValueChangedCallback(function() StaticPopup_Show(RELOAD) end)
+	style:SetValueChangedCallback(function()
+		onStyle()
+		rebuildPreview()
+	end)
 	Settings.CreateDropdown(category, style, function()
 		local container = Settings.CreateControlTextContainer()
 		for _, choice in ipairs(GVS.styles) do container:Add(choice[1], choice[2]) end
@@ -174,7 +179,7 @@ function GVS.RegisterOptions(onChange)
 		styles)
 	Dropdown("decorStyle", "Owned decor", "How to show house decor you already own", styles)
 
-	updatePreview = AddPreview(category)
+	updatePreview, rebuildPreview = AddPreview(category)
 
 	local function Checkbox(key, label, tooltip)
 		Settings.CreateCheckbox(category,

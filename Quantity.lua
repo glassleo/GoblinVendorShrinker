@@ -398,6 +398,12 @@ function GVS.CloseQuantityBox(row)
 	if box and box:IsShown() and (not row or box.owner == row) then box:Hide() end
 end
 
+-- Drops the box, so the next one is built in the current style
+function GVS.DiscardQuantityBox()
+	GVS.CloseQuantityBox()
+	box = nil
+end
+
 -- Closes everything to do with buying, when the vendor goes away
 function GVS.StopBuying()
 	GVS.CloseQuantityBox()
