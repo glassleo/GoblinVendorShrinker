@@ -77,54 +77,25 @@ local function CreatePreview()
 	return box
 end
 
-local function AddPreview(category)
+-- The preview stands beside the options window, next to whichever option is being changed,
+-- for as long as our page is the one shown
+local function AddPreview(layout)
 	local preview = CreatePreview()
-	local element = Settings.CreateElementInitializer(
-		"GoblinVendorShrinkerPreviewTemplate", {name = "Preview"})
-	local holder
-	local nudgeX, nudgeY = 0, 0
+	preview:SetParent(SettingsPanel)
+	preview:SetPoint("TOPLEFT", SettingsPanel, "TOPRIGHT", 6, -60)
+	preview:SetClampedToScreen(true) -- over the window's edge on a narrow screen
 
-	local function Place()
-		preview:ClearAllPoints()
-		preview:SetPoint("TOPLEFT", holder, "TOP", -46 + nudgeX, nudgeY)
-	end
+	local title = preview:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+	title:SetPoint("BOTTOMLEFT", preview, "TOPLEFT", 4, 6)
+	title:SetText("Preview")
 
-	-- The settings list scrolls to places between the screen's pixels, which leaves thin
-	-- borders uneven, so the preview is moved onto whole ones
-	preview:SetScript("OnUpdate", function(self)
-		local center, top = holder and holder:GetCenter(), holder and holder:GetTop()
-		if not center or not top then return end
-
-		local pixel = 768 / select(2, GetPhysicalScreenSize()) / self:GetEffectiveScale()
-		local x, y = center - 46, top
-		local newX = math.floor(x / pixel + 0.5) * pixel - x
-		local newY = math.floor(y / pixel + 0.5) * pixel - y
-		if math.abs(newX - nudgeX) > 0.001 or math.abs(newY - nudgeY) > 0.001 then
-			nudgeX, nudgeY = newX, newY
-			Place()
-		end
+	-- The search results are a layout of their own
+	hooksecurefunc(SettingsPanel, "DisplayLayout", function(_, shown)
+		preview:SetShown(shown == layout)
+		if preview:IsShown() then preview:Update() end
 	end)
 
-	function element:GetExtent()
-		return preview:GetHeight()
-	end
-
-	function element:InitFrame(frame)
-		holder = frame
-		preview:SetParent(holder)
-		Place()
-		preview:Show()
-		preview:Update()
-	end
-
-	Settings.RegisterInitializer(category, element)
-
-	local function Update()
-		preview:Update()
-		if holder then holder:SetHeight(preview:GetHeight()) end
-	end
-
-	return Update
+	return function() preview:Update() end
 end
 
 -- A limit with a checkbox and a field for its value: {name, tooltip, enabled, value}, where
@@ -202,7 +173,7 @@ local function AddLimit(category, register, limit)
 end
 
 function GVS.RegisterOptions(onChange)
-	local category = Settings.RegisterVerticalLayoutCategory(GVS.TITLE)
+	local category, layout = Settings.RegisterVerticalLayoutCategory(GVS.TITLE)
 	local updatePreview
 
 	local function Changed()
@@ -288,7 +259,7 @@ function GVS.RegisterOptions(onChange)
 		{"fadegray", "Gray and Faded"},
 	})
 
-	updatePreview = AddPreview(category)
+	updatePreview = AddPreview(layout)
 
 	local function Checkbox(key, label, tooltip)
 		Settings.CreateCheckbox(category,
