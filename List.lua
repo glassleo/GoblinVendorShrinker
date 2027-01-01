@@ -112,6 +112,7 @@ function ListMixin:Draw()
 	end
 
 	local size, total = GVS.Size(), #self.matches
+	if size.height ~= self.rowHeight then self:PlaceRows(size) end
 	local hidden = math.max(total - size.count, 0)
 	self.offset = math.min(self.offset, hidden)
 	self:UpdateScrollBar(size, total, hidden)
@@ -186,15 +187,21 @@ function ListMixin:OnScrolled(percentage)
 	self:Draw()
 end
 
--- After a change in the options
-function ListMixin:ApplySettings()
-	local size = GVS.Size()
-	self.stale = true -- what is hidden may have changed
+-- The rows' height depends on the chosen size and on how tall the list is
+function ListMixin:PlaceRows(size)
+	self.rowHeight = size.height
+	self:SetHeight(GVS.ListHeight(HEIGHT))
 	for slot, row in ipairs(self.rows) do
 		row:ClearAllPoints()
 		row:SetPoint("TOPLEFT", 0, -(slot - 1) * size.height)
 		row:SetSizing(size)
 	end
+end
+
+-- After a change in the options
+function ListMixin:ApplySettings()
+	self.stale = true -- what is hidden may have changed
+	self:PlaceRows(GVS.Size())
 	if self:IsVisible() then self:Draw() end
 end
 

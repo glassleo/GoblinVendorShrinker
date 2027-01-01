@@ -36,8 +36,17 @@ local SIZES = {
 	},
 }
 
+local LIST_HEIGHT = 294
+local stretched = {} -- a size with rows made taller to fill a taller list
+
 function GVS.Size()
-	return SIZES[GVS.db.size] or SIZES[GVS.defaults.size]
+	local size = SIZES[GVS.db.size] or SIZES[GVS.defaults.size]
+	local height = GVS.ListHeight(LIST_HEIGHT)
+	if height == LIST_HEIGHT then return size end
+
+	for key, value in pairs(size) do stretched[key] = value end
+	stretched.height = height / size.count
+	return stretched
 end
 
 -- `kind` is "learned", "decor" or nil for something the player doesn't have yet

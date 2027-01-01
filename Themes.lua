@@ -338,7 +338,74 @@ local REPAIRS = {
 
 local footerShown = false -- only with the EllesmereUI style
 local footerHooked = false
-local footerRule, footerDivider
+local footerRule, footerDivider, footerFunds
+local sold -- our own picture of the last thing sold
+
+-- The list reaches down to the line above the footer. The game's own layout leaves room
+-- for less.
+function GVS.ListHeight(usual)
+	if not footerShown then return usual end
+
+	local currencies = MerchantExtraCurrencyInset
+	local bottom = currencies and currencies:IsShown() and CURRENCY_BOTTOM or FOOTER_BOTTOM
+	return math.max((MerchantFrame:GetHeight() or 0) - 67 - (bottom + FOOTER_SIZE + 9) - 4, usual)
+end
+
+local function PaintSold()
+	local index = GetNumBuybackItems()
+	local texture
+	if index > 0 then texture = select(2, GetBuybackItemInfo(index)) end
+
+	sold.icon:SetTexture(texture)
+	sold.icon:SetShown(texture ~= nil)
+	sold.undo:ClearAllPoints()
+	if texture then
+		sold.undo:SetSize(16, 16)
+		sold.undo:SetPoint("TOPRIGHT", -2, -2)
+	else
+		sold.undo:SetSize(22, 22)
+		sold.undo:SetPoint("CENTER")
+	end
+
+	local link = texture and GetBuybackItemLink(index)
+	local quality = link and select(3, C_Item.GetItemInfo(link))
+	local r, g, b = unpack(palette.border)
+	if quality then r, g, b = C_Item.GetItemQualityColor(quality) end
+	for _, edge in ipairs(sold.edges) do edge:SetColorTexture(r, g, b) end
+end
+
+-- Everything the game draws on the button is hidden, and a square like EllesmereUI's
+-- own is drawn on top
+local function CreateSold(button)
+	for _, region in ipairs({button:GetRegions()}) do
+		if region:IsObjectType("Texture") and not drawn[region] then Invisible(region) end
+	end
+	for _, part in ipairs({"icon", "IconBorder", "UndoFrame", "Count"}) do
+		Invisible(button[part])
+	end
+	Invisible(MerchantBuyBackItemItemButtonIconTexture)
+	Invisible(button:GetNormalTexture())
+	Invisible(button:GetPushedTexture())
+	Invisible(button:GetHighlightTexture())
+
+	local art = CreateFrame("Frame", nil, button)
+	art:SetAllPoints()
+	Note(function() art:Hide() end)
+
+	local back = art:CreateTexture(nil, "BACKGROUND")
+	back:SetAllPoints()
+	back:SetColorTexture(unpack(palette.panel))
+
+	art.icon = art:CreateTexture(nil, "ARTWORK")
+	art.icon:SetPoint("TOPLEFT", 1, -1)
+	art.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+	art.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+	art.undo = art:CreateTexture(nil, "OVERLAY")
+	art.undo:SetAtlas("common-icon-undo")
+	art.edges = Edges(art, art, palette.border)
+	return art
+end
 
 -- Notes where a region of the game's is, before moving it
 local function NotePlace(region)
@@ -364,8 +431,10 @@ end
 local function SeatFooter()
 	if not footerShown then return end
 
+	PaintSold()
 	local buying = MerchantFrame.selectedTab == 1
 	footerRule:SetShown(buying)
+	footerFunds:SetShown(buying)
 	footerDivider:SetShown(false)
 	if not buying then return end
 
@@ -393,8 +462,8 @@ local function SeatFooter()
 	Seat(MerchantBuyBackItem, x, bottom)
 end
 
-local function Line()
-	local line = MerchantFrame:CreateTexture(nil, "ARTWORK")
+local function Line(layer)
+	local line = layer:CreateTexture(nil, "ARTWORK")
 	line:SetColorTexture(0.7, 0.7, 0.7, 0.25)
 	Ours(line)
 	return line
@@ -428,17 +497,20 @@ local function EllesmereFooter()
 	Invisible(MerchantBuyBackItemMoneyFrame)
 	button:ClearAllPoints()
 	button:SetAllPoints(item)
-	Invisible(button:GetNormalTexture())
-	Invisible(button.IconBorder)
-	local icon = MerchantBuyBackItemItemButtonIconTexture
-	NotePlace(icon)
-	icon:ClearAllPoints()
-	icon:SetPoint("TOPLEFT", 1, -1)
-	icon:SetPoint("BOTTOMRIGHT", -1, 1)
-	flat.icon(icon, button)
+	sold = CreateSold(button)
 
-	footerRule, footerDivider = Line(), Line()
+	-- EllesmereUI fades every texture on the window it skins, so the lines get a frame of their own
+	local layer = CreateFrame("Frame", nil, MerchantFrame)
+	layer:SetAllPoints()
+	Note(function() layer:Hide() end)
+	footerRule, footerDivider = Line(layer), Line(layer)
 	footerRule:SetHeight(1)
+	-- Named as on EllesmereUI's own vendor window
+	footerFunds = layer:CreateFontString(nil, "ARTWORK", GVS.Font("GameFontNormalSmall"))
+	footerFunds:SetPoint("BOTTOMRIGHT", MerchantMoneyFrame, "TOPRIGHT", -10, 5)
+	footerFunds:SetTextColor(0.55, 0.55, 0.55)
+	footerFunds:SetText("Available funds")
+	Ours(footerFunds)
 	footerDivider:SetSize(1, 24)
 
 	noting = false
