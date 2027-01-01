@@ -66,6 +66,7 @@ local function CreateSearchBox(list)
 		if box.Instructions then box.Instructions:SetText("Search Items...") end
 	else
 		box:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 55, 14)
+		box:SetWidth(78) -- leaves room for the sort button before the class filter
 	end
 
 	-- The template has scripts of its own, so ours are added to them
