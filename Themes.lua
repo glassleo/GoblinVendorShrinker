@@ -31,10 +31,21 @@ local INSTALLED = {
 	{"aurora", function() return Aurora ~= nil end},
 }
 
+-- EllesmereUI can keep the vendor window in the game's own art (its Blizzard style), or
+-- leave it alone altogether. Its flat look doesn't belong there.
+local function EllesmereKeepsGameArt()
+	local style = EllesmereUI and EllesmereUI.GetBlizzWindowStyle
+		and EllesmereUI.GetBlizzWindowStyle("merchant")
+	return style == "blizzard" or style == "off"
+end
+
 -- The style of the installed interface
 function GVS.AutoStyle()
 	for _, interface in ipairs(INSTALLED) do
-		if interface[2]() then return interface[1] end
+		if interface[2]() then
+			if interface[1] == "ellesmere" and EllesmereKeepsGameArt() then return "default" end
+			return interface[1]
+		end
 	end
 	return "default"
 end
@@ -42,6 +53,7 @@ end
 -- The style to draw
 function GVS.ActiveStyle()
 	if GVS.db.style == "auto" then return GVS.AutoStyle() end
+	if GVS.db.style == "ellesmere" and EllesmereKeepsGameArt() then return "default" end
 	return GVS.db.style
 end
 
