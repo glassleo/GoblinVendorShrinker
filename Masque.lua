@@ -82,10 +82,24 @@ local function Conceal(region, concealed)
 	end
 end
 
+-- Masque works out the size of everything from the button's own. A button that only takes its
+-- size from its anchors has none until it has been laid out, which leaves the textures drawn
+-- at the size of their files, so the size is given outright.
+local function SizeCopy(copy, button)
+	local width, height = button:GetSize()
+	if not width or width == 0 then width, height = 36, 36 end
+	if copy.width == width and copy.height == height then return false end
+
+	copy.width, copy.height = width, height
+	copy:SetSize(width, height)
+	return true
+end
+
 -- A button that looks like `button` and lies on it. The mouse goes through to the game's.
 local function CreateCopy(button)
 	local copy = CreateFrame("Button", nil, button)
-	copy:SetAllPoints()
+	copy:SetPoint("CENTER")
+	SizeCopy(copy, button)
 	copy:SetFrameLevel(button:GetFrameLevel() + 5)
 	copy:EnableMouse(false)
 	copy:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
@@ -196,9 +210,8 @@ local function Refresh()
 		-- The game gives the repair buttons their size when a vendor is opened, and a copy is
 		-- skinned again only when that has changed
 		for button, copy in pairs(copies) do
-			local width = button:GetWidth()
-			if copy.width ~= width then
-				copy.width = width
+			if SizeCopy(copy, button) or not copy.skinned then
+				copy.skinned = true
 				if group.ReSkin then group:ReSkin(copy) end
 				FitAtlas(copy.icon)
 			end
