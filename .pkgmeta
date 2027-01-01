@@ -1,0 +1,10 @@
+package-as: GoblinVendorShrinker
+
+ignore:
+  - README.md
+  - CHANGELOG.md
+  - screenshot.png
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

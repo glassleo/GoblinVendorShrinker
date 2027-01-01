@@ -1,0 +1,31 @@
+## Interface: 120107
+
+## Title: Goblin Vendor Shrinker
+## Notes: The vendor window as one compact, searchable list
+## Author: Leo
+## Version: 1.0.0
+## SavedVariables: GoblinVendorShrinkerDB
+## IconTexture: Interface\AddOns\GoblinVendorShrinker\icon.png
+
+## Category: Inventory
+## Category-deDE: Inventar
+## Category-esES: Inventario
+## Category-esMX: Inventario
+## Category-frFR: Inventaire
+## Category-itIT: Inventario
+## Category-koKR: 소지품
+## Category-ptBR: Inventário
+## Category-ruRU: Инвентарь
+## Category-zhCN: 物品栏
+## Category-zhTW: 物品欄
+
+Settings.lua
+Money.lua
+Items.lua
+Search.lua
+Buying.lua
+Row.lua
+List.lua
+Options.xml
+Options.lua
+Start.lua

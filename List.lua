@@ -1,0 +1,276 @@
+-- The scrolling list that takes the place of the vendor's pages
+local addonName, GVS = ...
+
+local WIDTH, HEIGHT = 315, 294
+local SCROLLBAR_SPACE = 19
+
+
+--[[ Search box ]]
+
+local HELP = { -- {left, right}
+	{"Search by item name"},
+	{" "},
+	{"Also try", "bop  boe  bou  boa  quest"},
+	{" ", "q=epic  q>=3"},
+	{" ", "ilvl>600"},
+	{" ", "t:mail  tt:mount"},
+	{" ", "n:cloth  s:tank"},
+	{"Combine", "a & b: both"},
+	{" ", "a | b: either"},
+	{" ", "!a: not a"},
+}
+
+-- The game tooltip is shared by the whole interface, so its fonts are put back afterwards
+local savedFonts = {}
+
+local function RestoreTooltipFonts()
+	for line, font in pairs(savedFonts) do line:SetFontObject(font) end
+	wipe(savedFonts)
+end
+
+local function SetTooltipFont(line, font)
+	if not line or not line:GetFontObject() then return end
+
+	savedFonts[line] = line:GetFontObject()
+	line:SetFontObject(font)
+end
+
+local function ShowSearchHelp(box)
+	RestoreTooltipFonts()
+	GameTooltip:SetOwner(box, "ANCHOR_BOTTOMRIGHT")
+
+	for _, line in ipairs(HELP) do
+		if line[2] then
+			GameTooltip:AddDoubleLine(line[1], line[2], nil, nil, nil, 1, 1, 1)
+		else
+			GameTooltip:AddLine(line[1])
+		end
+	end
+
+	for number = 1, GameTooltip:NumLines() do
+		local font = number == 1 and GameTooltipText or GameTooltipTextSmall
+		SetTooltipFont(_G["GameTooltipTextLeft" .. number], font)
+		SetTooltipFont(_G["GameTooltipTextRight" .. number], font)
+	end
+	GameTooltip:Show()
+end
+
+local function CreateSearchBox(list)
+	local box = CreateFrame("EditBox", nil, list, "SearchBoxTemplate")
+	box:SetSize(105, 22)
+	box:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 55, 14)
+
+	-- The template has scripts of its own, so ours are added to them
+	box:HookScript("OnEnter", ShowSearchHelp)
+	box:HookScript("OnLeave", function()
+		GameTooltip:Hide()
+		RestoreTooltipFonts()
+	end)
+	box:HookScript("OnTextChanged", function(self)
+		list:SetQuery(self:GetText())
+	end)
+	return box
+end
+
+
+--[[ The list ]]
+
+local ListMixin = {}
+
+function ListMixin:Filter()
+	GVS.awaitingData = false
+	wipe(self.matches)
+
+	local matches = GVS.CompileSearch(self.query)
+	for index = 1, GetMerchantNumItems() do
+		if not matches or matches(GetMerchantItemLink(index)) then
+			self.matches[#self.matches + 1] = index
+		end
+	end
+	self.listed = GetMerchantNumItems()
+	self.stale = false
+end
+
+function ListMixin:Draw()
+	self:SetScript("OnUpdate", nil)
+	if self.stale or self.listed ~= GetMerchantNumItems() then
+		self:Filter()
+	else
+		GVS.awaitingData = false
+	end
+
+	local size, total = GVS.Size(), #self.matches
+	local hidden = math.max(total - size.count, 0)
+	self.offset = math.min(self.offset, hidden)
+	self:UpdateScrollBar(size, total, hidden)
+
+	local width = hidden > 0 and WIDTH - SCROLLBAR_SPACE or WIDTH
+	for slot = 1, math.max(size.count, #self.rows) do
+		local index = slot <= size.count and self.matches[self.offset + slot]
+		local row = self.rows[slot]
+
+		if index then
+			if not row then
+				row = GVS.CreateRow(self, true)
+				row:SetPoint("TOPLEFT", 0, -(slot - 1) * size.height)
+				row:SetSizing(size)
+				self.rows[slot] = row
+			end
+			row:SetWidth(width)
+			row:ShowMerchantItem(index)
+		elseif row then
+			row:Hide()
+		end
+	end
+
+	-- Redraw once the game has loaded what was missing
+	if GVS.awaitingData then
+		self:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+	else
+		self:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
+	end
+end
+
+-- Draws on the next frame, however many times this is called before then
+function ListMixin:QueueDraw()
+	self:SetScript("OnUpdate", self.Draw)
+end
+
+-- For when the items that should be listed may have changed
+function ListMixin:Invalidate()
+	self.stale = true
+	self:QueueDraw()
+end
+
+function ListMixin:SetQuery(query)
+	if query == self.query then return end
+
+	self.query = query
+	self:Invalidate()
+end
+
+function ListMixin:UpdateScrollBar(size, total, hidden)
+	local bar = self.scrollBar
+
+	self.syncing = true -- our own changes are not the player scrolling
+	bar:SetVisibleExtentPercentage(hidden > 0 and size.count / total or 1)
+	bar:SetPanExtentPercentage(hidden > 0 and math.min(size.step / hidden, 1) or 0)
+	bar:SetScrollPercentage(hidden > 0 and self.offset / hidden or 0)
+	bar:SetShown(hidden > 0)
+	self.syncing = false
+end
+
+function ListMixin:OnScrolled(percentage)
+	if self.syncing then return end
+
+	local hidden = math.max(#self.matches - GVS.Size().count, 0)
+	local offset = math.floor(percentage * hidden + 0.5)
+	if offset == self.offset then return end
+
+	self.offset = offset
+	self:Draw()
+end
+
+-- After a change in the options
+function ListMixin:ApplySettings()
+	local size = GVS.Size()
+	for slot, row in ipairs(self.rows) do
+		row:ClearAllPoints()
+		row:SetPoint("TOPLEFT", 0, -(slot - 1) * size.height)
+		row:SetSizing(size)
+	end
+	if self:IsVisible() then self:Draw() end
+end
+
+-- Events that change what the player owns, knows or can buy
+local PLAYER_EVENTS = {
+	"BAG_UPDATE_DELAYED", "CURRENCY_DISPLAY_UPDATE", "NEW_RECIPE_LEARNED", "NEW_MOUNT_ADDED",
+	"NEW_PET_ADDED", "NEW_TOY_ADDED", "HEIRLOOMS_UPDATED", "TRANSMOG_COLLECTION_UPDATED",
+}
+
+local function OnShow(list)
+	list:RegisterEvent("MERCHANT_UPDATE")
+	list:RegisterEvent("MERCHANT_FILTER_ITEM_UPDATE")
+	for _, event in ipairs(PLAYER_EVENTS) do list:RegisterEvent(event) end
+
+	GVS.ForgetPlayerState()
+	list.offset = 0
+	list.searchBox:SetText("")
+	list.query = ""
+	list.stale = true
+	list:Draw()
+end
+
+local function OnHide(list)
+	list:UnregisterAllEvents()
+	list:SetScript("OnUpdate", nil)
+end
+
+local function OnEvent(list, event)
+	if event == "GET_ITEM_INFO_RECEIVED" then
+		-- Only a search depends on item data for what is listed
+		if list.query ~= "" then list.stale = true end
+		list:QueueDraw()
+	elseif event == "MERCHANT_UPDATE" or event == "MERCHANT_FILTER_ITEM_UPDATE" then
+		GVS.ForgetPlayerState()
+		list:Invalidate()
+	else
+		GVS.ForgetPlayerState()
+		list:QueueDraw()
+	end
+end
+
+function GVS.CreateList()
+	-- A child of the buyback button, so it is only shown on the tab for buying
+	local list = Mixin(CreateFrame("Frame", nil, MerchantBuyBackItem), ListMixin)
+	list:Hide()
+	list:SetSize(WIDTH, HEIGHT)
+	list:SetPoint("TOPLEFT", MerchantFrame, "TOPLEFT", 8, -67)
+	list.rows, list.matches, list.offset, list.query = {}, {}, 0, ""
+
+	local bar = CreateFrame("EventFrame", nil, list, "MinimalScrollBar")
+	bar:SetPoint("TOPRIGHT", -5, -2)
+	bar:SetPoint("BOTTOMRIGHT", -5, 2)
+	bar.wheelPanScalar = 1 -- the default moves two steps at a time
+	bar:RegisterCallback("OnScroll", list.OnScrolled, list)
+	list.scrollBar = bar
+
+	list.searchBox = CreateSearchBox(list)
+
+	list:EnableMouseWheel(true)
+	list:SetScript("OnMouseWheel", function(_, direction)
+		if bar:IsShown() then bar:OnMouseWheel(direction) end
+	end)
+	list:SetScript("OnShow", OnShow)
+	list:SetScript("OnHide", OnHide)
+	list:SetScript("OnEvent", OnEvent)
+	list:Show()
+
+	return list
+end
+
+
+--[[ Making room in the vendor window ]]
+
+function GVS.TidyVendorWindow()
+	-- The first ten item buttons move under the eleventh, which only the buyback tab shows
+	for number = 1, 10 do
+		_G["MerchantItem" .. number]:SetParent(MerchantItem11)
+	end
+
+	local attic = CreateFrame("Frame")
+	attic:Hide()
+	MerchantNextPageButton:SetParent(attic)
+	MerchantPrevPageButton:SetParent(attic)
+	MerchantPageText:SetParent(attic)
+
+	-- Anchored by its far corner, it stays put when switching tabs
+	MerchantBuyBackItem:ClearAllPoints()
+	MerchantBuyBackItem:SetPoint("BOTTOMRIGHT", -7, 33)
+
+	-- The game keeps shrinking the stack size on the buyback button
+	local button = MerchantBuyBackItemItemButton
+	local function FullSizeCount() button.Count:SetScale(1) end
+	hooksecurefunc(button, "SetItemButtonScale", FullSizeCount)
+	FullSizeCount()
+end
