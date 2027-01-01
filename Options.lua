@@ -172,25 +172,48 @@ local function AddLimit(category, register, limit)
 	value:SetValueChangedCallback(Changed)
 end
 
--- A red note to the right of a row's checkbox. The settings list hands the same frames to
--- different rows, so it is taken away again with the row.
-local function AddWarning(row, text)
-	local label
+-- Puts something of ours to the right of a row's checkbox. The settings list hands the same
+-- frames to different rows, so it is taken away again with the row.
+local function AddBeside(row, create)
+	local extra
 
 	hooksecurefunc(row, "InitFrame", function(_, frame)
-		if not label then
-			label = frame:CreateFontString(nil, "ARTWORK", "GameFontRedSmall")
-			label:SetText(text)
-		end
-		label:SetParent(frame)
-		label:ClearAllPoints()
-		label:SetPoint("LEFT", frame.Checkbox, "RIGHT", 6, 0)
-		label:Show()
+		extra = extra or create(frame)
+		extra:SetParent(frame)
+		extra:ClearAllPoints()
+		extra:SetPoint("LEFT", frame.Checkbox, "RIGHT", 8, 0)
+		extra:Show()
 	end)
 
 	hooksecurefunc(row, "Resetter", function()
-		if label then label:Hide() end
+		if extra then extra:Hide() end
 	end)
+end
+
+local function CreateWarning(frame)
+	local label = frame:CreateFontString(nil, "ARTWORK", "GameFontRedSmall")
+	label:SetText("Masque is not installed")
+	return label
+end
+
+-- Masque's options window, opened on our group of buttons
+local function OpenMasque()
+	local dialog = LibStub("AceConfigDialog-3.0", true)
+	if dialog then
+		dialog:Open("Masque")
+		dialog:SelectGroup("Masque", "Skins", GVS.TITLE)
+	else
+		HideUIPanel(SettingsPanel)
+		SlashCmdList.MASQUE("")
+	end
+end
+
+local function CreateSkinButton(frame)
+	local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	button:SetSize(110, 22)
+	button:SetText("Choose Skin")
+	button:SetScript("OnClick", OpenMasque)
+	return button
 end
 
 function GVS.RegisterOptions(onChange)
@@ -238,7 +261,9 @@ function GVS.RegisterOptions(onChange)
 			.. "there is used by all of your addons. Install and enable it to use this option.")
 	if not has then
 		checkbox:AddModifyPredicate(function() return false end)
-		AddWarning(checkbox, "Masque is not installed")
+		AddBeside(checkbox, CreateWarning)
+	else
+		AddBeside(checkbox, CreateSkinButton)
 	end
 
 	local border = Settings.RegisterAddOnSetting(category, "GoblinVendorShrinker_qualityBorder",
