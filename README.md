@@ -53,11 +53,11 @@ With EllesmereUI enabled, the vendor window takes its look. In its Blizzard wind
 You can find these under **Options > AddOns > Goblin Vendor Shrinker**:
 
 - **Size:** small, medium or large rows.
-- **Money format:** coin icons, coins without the copper from 1 gold and the silver from 100 gold, or one of two compact text formats.
-- **Large numbers:** separate thousands with a comma or a space.
-- **Unavailable items:** the highlight color for items you can't use.
-- **Collected cosmetics** (mounts, pets, toys and transmog, plus recipes and heirlooms) and **Owned decor:** show them normally, gray them out, fade them out, both, or hide them.
-- **Large purchases:** when to ask before buying: more than a stack, a number of items, a gold price, or other currencies.
+- **Money Format:** coin icons, coins without the copper from 1 gold and the silver from 100 gold, or one of two compact text formats.
+- **Large Numbers:** separate thousands with a comma or a space.
+- **Unavailable Items:** the highlight color for items you can't use.
+- **Collected Cosmetics** (mounts, pets, toys and transmog, plus recipes and heirlooms) and **Owned Decor:** show them normally, gray them out, fade them out, both, or hide them.
+- **Large Purchases:** when to ask before buying: more than a stack, a number of items, a gold price, or other currencies.
 
 ## Issues
 

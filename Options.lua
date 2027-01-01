@@ -122,36 +122,36 @@ function GVS.RegisterOptions(onChange)
 
 	Settings.RegisterInitializer(category, CreateSettingsListSectionHeaderInitializer("Appearance"))
 
-	Dropdown("size", "Size", "The size of the rows in the vendor list",
+	Dropdown("size", "Size", "Sets the size of the rows in the vendor list.",
 		{{"small", "Small"}, {"medium", "Medium"}, {"large", "Large"}})
 
 	local formats = {}
 	for _, format in ipairs(GVS.moneyFormats) do
 		formats[#formats + 1] = {format, GVS.MoneyString(SAMPLE_AMOUNT, format)}
 	end
-	Dropdown("money", "Money format", "How gold, silver and copper prices are shown", formats)
+	Dropdown("money", "Money Format", "Sets how gold, silver and copper prices are shown.", formats)
 
-	Dropdown("thousands", "Large numbers", "How thousands are separated in large prices", {
+	Dropdown("thousands", "Large Numbers", "Sets how thousands are separated in large numbers.", {
 		{"comma", GVS.Number(SAMPLE_AMOUNT, "comma")},
 		{"space", GVS.Number(SAMPLE_AMOUNT, "space")},
 	})
 
 	Settings.CreateColorSwatch(category,
-		Register("unavailableColor", "Unavailable items", Settings.VarType.String),
-		"The highlight for items you can't use")
+		Register("unavailableColor", "Unavailable Items", Settings.VarType.String),
+		"Sets the highlight color for items you can't use.")
 
 	local styles = {
-		{"normal", "Show normally"},
-		{"gray", "Gray out"},
-		{"fade", "Fade out"},
-		{"fadegray", "Fade and gray out"},
+		{"normal", "Show Normally"},
+		{"gray", "Gray Out"},
+		{"fade", "Fade Out"},
+		{"fadegray", "Fade and Gray Out"},
 		{"hide", "Hide"},
 	}
-	Dropdown("learnedStyle", "Collected cosmetics",
-		"How to show mounts, pets, toys and transmog you have already "
-			.. "collected. Recipes and heirlooms you already have are shown the same way.",
+	Dropdown("learnedStyle", "Collected Cosmetics",
+		"Sets how mounts, pets, toys and transmog you have already "
+			.. "collected are shown. Also applies to recipes and heirlooms you already have.",
 		styles)
-	Dropdown("decorStyle", "Owned decor", "How to show house decor you already own", styles)
+	Dropdown("decorStyle", "Owned Decor", "Sets how house decor you already own is shown.", styles)
 
 	updatePreview = AddPreview(category)
 
@@ -171,18 +171,21 @@ function GVS.RegisterOptions(onChange)
 	end
 
 	Settings.RegisterInitializer(category,
-		CreateSettingsListSectionHeaderInitializer("Large purchases"))
+		CreateSettingsListSectionHeaderInitializer("Large Purchases"))
 
-	Checkbox("confirm", "Ask before large purchases",
-		"Ask before the quantity box buys a lot, by the rules below")
-	Checkbox("confirmStack", "More than one stack", "Ask when buying more than a full stack")
-	Limit("confirmCount", "More items than", "Ask when buying more than this many",
+	Checkbox("confirm", "Confirm Large Purchases",
+		"Asks for confirmation before the quantity window makes a large purchase, as set below.")
+	Checkbox("confirmStack", "More Than One Stack",
+		"Asks for confirmation when buying more than a full stack.")
+	Limit("confirmCount", "More Items Than",
+		"Asks for confirmation when buying more than this many items.",
 		{20, 50, 100, 200, 500, 1000, 5000},
 		function(count) return GVS.Number(count) end)
-	Limit("confirmMoney", "Price over", "Ask when the gold price is higher than this",
+	Limit("confirmMoney", "Price Over",
+		"Asks for confirmation when the gold price is higher than this.",
 		{100000, 500000, 1000000, 5000000, 10000000, 50000000, 100000000, 500000000},
-		function(copper) return GVS.Number(copper / 10000) .. " gold" end)
-	Checkbox("confirmCurrency", "Paying with anything but gold",
-		"Ask when the price includes other currencies or items")
+		function(copper) return GVS.Number(copper / 10000) .. " Gold" end)
+	Checkbox("confirmCurrency", "Other Currencies",
+		"Asks for confirmation when the price includes currencies other than gold, or items.")
 	Settings.RegisterAddOnCategory(category)
 end
