@@ -327,9 +327,22 @@ local function EllesmereRow(row)
 end
 
 
--- The arrows are faded away in this style, so the thumb may travel over their places too
-local function FullTrack(bar)
+-- The scroll bar as in EllesmereUI's bag window: only a thin, faint thumb. The arrows are
+-- faded away, so the thumb may travel over their places too.
+local function EllesmereScrollBar(bar)
 	if not bar.Track then return end
+
+	for _, part in ipairs({bar.Back, bar.Forward, bar.Track}) do Strip(part) end
+	local thumb = bar.Track.Thumb
+	if thumb then
+		Strip(thumb)
+		local line = thumb:CreateTexture(nil, "ARTWORK")
+		line:SetPoint("TOP")
+		line:SetPoint("BOTTOM")
+		line:SetWidth(4)
+		line:SetColorTexture(1, 1, 1, 0.25)
+		Ours(line)
+	end
 
 	if bar.Back then bar.Back:Hide() end
 	if bar.Forward then bar.Forward:Hide() end
@@ -587,7 +600,6 @@ function hosts.ellesmere(ready)
 			panel = function(frame) S.Panel(frame, {inset = true}) end,
 			button = S.Button,
 			editbox = S.EditBox,
-			scrollbar = S.ScrollBar,
 			sortbutton = function(button) S.Button(button, {"Icon"}) end,
 			close = S.CloseButton,
 			arrow = S.PageButton,
@@ -818,11 +830,7 @@ function GVS.LoadStyle(onReady)
 		painter.sortbutton = painter.sortbutton or painter.button
 		if style == "ellesmere" then
 			painter.row = EllesmereRow
-			local skin = painter.scrollbar
-			painter.scrollbar = function(bar)
-				skin(bar)
-				FullTrack(bar)
-			end
+			painter.scrollbar = EllesmereScrollBar
 			if not pcall(EllesmereFooter) then noting = false end
 		end
 		for _, request in ipairs(waiting) do Paint(request) end
