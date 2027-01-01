@@ -235,6 +235,25 @@ function flat.row(row)
 	flat.icon(row.icon, row)
 end
 
+-- Guild Wars 2's own vendor list shades every other line, and its hover fades out to the right
+local rowsMade = setmetatable({}, {__mode = "k"})
+
+local function GuildWarsRow(row)
+	local parent = row:GetParent() or row
+	rowsMade[parent] = (rowsMade[parent] or 0) + 1
+
+	local stripe = row:CreateTexture(nil, "BACKGROUND", nil, -2)
+	stripe:SetAllPoints()
+	stripe:SetColorTexture(0, 0, 0, rowsMade[parent] % 2 == 1 and 0.35 or 0.15)
+
+	local highlight = row:GetHighlightTexture()
+	if highlight then
+		highlight:SetTexCoord(0, 1, 0, 1)
+		highlight:SetColorTexture(1, 1, 1, 1)
+		highlight:SetGradient("HORIZONTAL", CreateColor(0.8, 0.9, 1, 0.18), CreateColor(0.8, 0.9, 1, 0))
+	end
+end
+
 -- The tabs under the vendor window, with a line under the selected one
 local tabLines = {}
 local tabsHooked = false
@@ -384,6 +403,7 @@ function hosts.gw2(ready)
 		row = function(row)
 			row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 			row.icon:GwCreateBackdrop(GW.BackdropTemplates.ColorableBorderOnly, true)
+			GuildWarsRow(row)
 		end,
 	}, UNIT_NAME_FONT)
 	return true
@@ -499,6 +519,12 @@ function GVS.LoadStyle(onReady)
 		for kind, paint in pairs(functions) do painter[kind] = paint end
 		-- The other interface skins the vendor window itself
 		if not isOwn then painter.vendor = nil end
+		if isOwn and style == "gw2" then
+			painter.row = function(row)
+				flat.icon(row.icon, row)
+				GuildWarsRow(row)
+			end
+		end
 
 		fontPath = font
 		for _, request in ipairs(waiting) do Paint(request) end
