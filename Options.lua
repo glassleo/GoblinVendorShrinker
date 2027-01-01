@@ -205,7 +205,7 @@ function GVS.RegisterOptions(onChange)
 			"masque", GVS.db, Settings.VarType.Boolean, "Use Masque", GVS.defaults.masque)
 		masque:SetValueChangedCallback(function()
 			Changed()
-			GVS.MasqueChanged()
+			GVS.SkinVendorButtons()
 		end)
 		Settings.CreateCheckbox(category, masque,
 			"Skins the item icons and the vendor's buttons with Masque. The skin is chosen in "
