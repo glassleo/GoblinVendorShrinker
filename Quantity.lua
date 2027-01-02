@@ -137,7 +137,7 @@ end
 -- The quantity in stacks, to two decimals: 5 of a stack of 20 is 0.25. Items that don't
 -- stack get a dash.
 local function StackCount(quantity, size)
-	if size <= 1 then return "-" end
+	if not size or size <= 1 then return "-" end
 
 	local hundredths = math.floor(quantity * 100 / size + 0.5)
 	if quantity > 0 then hundredths = math.max(hundredths, 1) end -- never "0" for something
@@ -175,12 +175,13 @@ local function SetQuantity(quantity, keepText)
 
 	box.less:SetEnabled(box.quantity > 1)
 	box.more:SetEnabled(box.quantity < most)
-	box.fewerStacks:SetShown(box.maxStack > 1)
-	box.moreStacks:SetShown(box.maxStack > 1)
+	-- A currency for sale, and an item the game hasn't loaded, have no stack size
+	local stackable = box.maxStack ~= nil and box.maxStack > 1
+	box.fewerStacks:SetShown(stackable)
+	box.moreStacks:SetShown(stackable)
 	box.fewerStacks:SetEnabled(box.quantity > 1)
 	box.moreStacks:SetEnabled(box.quantity < most)
 	box.max:SetEnabled(most > 0)
-	local stackable = box.maxStack ~= nil and box.maxStack > 1
 	box.stack:SetEnabled(stackable and most > 0)
 	box.buy:SetEnabled(box.quantity > 0)
 
