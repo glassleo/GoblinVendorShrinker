@@ -75,7 +75,25 @@ end
 
 --[[ Row scripts ]]
 
+-- A bag item held on the cursor is sold by clicking or dropping it on the list, as on the
+-- rest of the vendor window. Returns whether there was one.
+function GVS.SellCursorItem()
+	if not CursorHasItem() then return false end
+
+	-- The game asks first about some things, such as ones that can still be refunded
+	local refund = MerchantFrame.refundItem
+	if not (refund and ContainerFrame_GetExtendedPriceString(refund,
+		MerchantFrame.refundItemEquipped)) then
+		PickupMerchantItem(0)
+	end
+	return true
+end
+
 function GVS.OnRowClick(row, button)
+	if GVS.SellCursorItem() then return end
+	-- The other mouse buttons buy nothing
+	if button ~= "LeftButton" and button ~= "RightButton" then return end
+
 	local index = row:GetID()
 	local barter = GetMerchantItemCostInfo(index) > 0
 

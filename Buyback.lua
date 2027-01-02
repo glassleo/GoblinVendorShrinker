@@ -4,7 +4,10 @@ local addonName, GVS = ...
 local SLOTS = 12 -- how many sold things the game remembers
 local MARGIN = 21 -- how much narrower the list is than the vendor window
 
-local function OnClick(row)
+local function OnClick(row, button)
+	if GVS.SellCursorItem() then return end
+	if button ~= "LeftButton" and button ~= "RightButton" then return end
+
 	if IsModifiedClick() then
 		HandleModifiedItemClick(GetBuybackItemLink(row:GetID()))
 	else

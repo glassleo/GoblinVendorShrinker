@@ -297,6 +297,8 @@ function RowMixin:ShowMerchantItem(index)
 	self.showNonrefundablePrompt = not C_MerchantFrame.IsMerchantItemRefundable(index)
 
 	self:Show()
+	-- Scrolling puts another item under the mouse
+	if GameTooltip:IsOwned(self) then GVS.OnRowEnter(self) end
 end
 
 -- `interactive` is false for the rows in the options preview
@@ -334,6 +336,7 @@ function GVS.CreateRow(parent, interactive)
 		row:RegisterForDrag("LeftButton")
 		row:SetScript("OnClick", GVS.OnRowClick)
 		row:SetScript("OnDragStart", GVS.OnRowDragStart)
+		row:SetScript("OnReceiveDrag", GVS.SellCursorItem)
 		row:SetScript("OnEnter", GVS.OnRowEnter)
 		row:SetScript("OnLeave", GVS.OnRowLeave)
 		row:SetScript("OnHide", GVS.CloseQuantityBox)
