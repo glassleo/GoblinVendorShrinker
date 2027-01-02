@@ -117,6 +117,27 @@ StaticPopupDialogs[CONFIRM] = {
 	preferredIndex = 3,
 }
 
+-- Buys `quantity` of the vendor's item at `index` for gold, asking first when that is a lot.
+-- For clicks on the list, which don't go through the quantity box.
+function GVS.BuyOrAsk(index, quantity)
+	local link = GetMerchantItemLink(index)
+	local info = link and C_MerchantFrame.GetItemInfo(index)
+	if not info then return end
+
+	-- A limited item can't be bought beyond what is left of it
+	local stock = info.numAvailable or -1
+	if stock > 0 then quantity = math.min(quantity, stock) end
+
+	local _, _, _, _, _, maxStack = GVS.ItemInfo(link)
+	local money = math.ceil((info.price or 0) * quantity / math.max(info.stackCount or 1, 1))
+	if IsLarge(quantity, maxStack, money, false) then
+		StaticPopup_Show(CONFIRM, GVS.Number(quantity), info.name or "",
+			{index = index, link = link, quantity = quantity})
+	else
+		GVS.Buy(index, quantity)
+	end
+end
+
 --[[ The box ]]
 
 local box

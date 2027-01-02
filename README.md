@@ -22,7 +22,7 @@ The quantity box takes any number you type, even several stacks:
 - **+** and **-**, or the arrow keys, go up and down by the vendor's stack size.
 - The stack button sets the quantity to one stack, and the arrows beside the stack count add or remove one.
 - **Max** picks as many as you can afford, carry and get from the vendor.
-- Large purchases are confirmed first. You can choose what counts as large in the options.
+- Large purchases are confirmed first, whether you click a row or use the quantity box. You can choose what counts as large in the options.
 
 ## Searching
 

@@ -44,7 +44,7 @@ local function BuyVendorStack(index)
 	if not GetMerchantItemLink(index) then return end
 
 	local info = C_MerchantFrame.GetItemInfo(index)
-	GVS.Buy(index, info and info.stackCount or 1)
+	GVS.BuyOrAsk(index, info and info.stackCount or 1)
 end
 
 local function BuyFullStack(index)
@@ -52,7 +52,7 @@ local function BuyFullStack(index)
 	if not link then return end
 
 	local name, _, _, _, _, maxStack = GVS.ItemInfo(link)
-	if name then GVS.Buy(index, maxStack) else BuyVendorStack(index) end
+	if name then GVS.BuyOrAsk(index, maxStack) else BuyVendorStack(index) end
 end
 
 -- Cheap barter, such as handing over holiday trinkets, doesn't need a "are you sure?"
@@ -116,9 +116,13 @@ function GVS.OnRowClick(row, button)
 end
 
 function GVS.OnRowDragStart(row)
-	MerchantFrame.extendedCost = nil
+	MerchantFrame.extendedCost, MerchantFrame.highPrice = nil, nil
 	PickupMerchantItem(row:GetID())
-	if row.extendedCost then MerchantFrame.extendedCost = row end
+	if row.extendedCost then
+		MerchantFrame.extendedCost = row
+	elseif GVS.db.confirm and GVS.db.confirmPrice and (row.price or 0) > GVS.db.confirmMoney then
+		MerchantFrame.highPrice = row -- the game asks when it is dropped in a bag
+	end
 end
 
 function GVS.OnRowEnter(row)

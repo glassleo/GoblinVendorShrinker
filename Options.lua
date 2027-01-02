@@ -337,7 +337,7 @@ function GVS.RegisterOptions(onChange)
 		"GoblinVendorShrinkerPurchaseNoteTemplate", {name = "Large Purchases"}))
 
 	Checkbox("confirm", "Confirm Large Purchases",
-		"Asks for confirmation before the quantity window makes a large purchase, as set below.")
+		"Asks for confirmation before making a large purchase, as set below.")
 	Checkbox("confirmStack", "More Than One Stack",
 		"Asks for confirmation when buying more than a full stack.")
 	AddLimit(category, Register, {
