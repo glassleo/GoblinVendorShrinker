@@ -68,7 +68,8 @@ local function Describe(index)
 		index = index,
 		name = info.name or "",
 		price = price,
-		quality = link and select(3, C_Item.GetItemInfo(link)) or -1,
+		-- Asked through GVS, so the list is sorted again once the item has loaded
+		quality = link and select(2, GVS.ItemInfo(link)) or -1,
 		restricted = restricted and 1 or 0,
 	}
 end

@@ -17,6 +17,7 @@ local function Start()
 
 	-- Picking a class or spec in the vendor's filter changes what is sold
 	hooksecurefunc("SetMerchantFilter", function()
+		GVS.CloseQuantityBox() -- its item is no longer where it was
 		list.offset = 0
 		list:Invalidate()
 	end)

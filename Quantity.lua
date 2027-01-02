@@ -212,8 +212,17 @@ local function Step(direction)
 	end
 end
 
+-- The vendor's list can change while the box is open, which moves another item to its index
+local function Gone()
+	return GetMerchantItemLink(box.index) ~= box.link
+end
+
 local function Buy()
 	if box.quantity < 1 then return end
+	if Gone() then
+		box:Hide()
+		return
+	end
 
 	local money = Total(box.price.money, box.quantity)
 	local purchase = {index = box.index, link = box.link, quantity = box.quantity}
@@ -298,7 +307,7 @@ local function CreateInput(parent)
 
 		-- An empty field is left alone, so a new number can be typed
 		local typed = tonumber(self:GetText())
-		SetQuantity(typed or 1, not typed or typed <= Limit())
+		SetQuantity(typed or 1, not typed or (typed >= 1 and typed <= Limit()))
 	end)
 	return input
 end
@@ -448,6 +457,10 @@ local function CreateBox()
 	end
 
 	box:SetScript("OnEvent", function()
+		if Gone() then
+			box:Hide()
+			return
+		end
 		Recount()
 		SetQuantity(box.quantity)
 	end)
@@ -455,6 +468,9 @@ local function CreateBox()
 		self:RegisterEvent("PLAYER_MONEY")
 		self:RegisterEvent("BAG_UPDATE_DELAYED")
 		self:RegisterEvent("CURRENCY_DISPLAY_UPDATE")
+		self:RegisterEvent("MERCHANT_UPDATE")
+		self:RegisterEvent("MERCHANT_FILTER_ITEM_UPDATE")
+		self:RegisterEvent("GET_ITEM_INFO_RECEIVED") -- for the stack size of a new item
 	end)
 	box:SetScript("OnHide", function(self)
 		self:UnregisterAllEvents()

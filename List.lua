@@ -112,6 +112,7 @@ function ListMixin:SetQuery(query)
 	if query == self.query then return end
 
 	self.query = query
+	self.offset = 0 -- results are read from the top
 	self:Invalidate()
 end
 
