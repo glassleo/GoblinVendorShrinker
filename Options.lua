@@ -334,7 +334,7 @@ function GVS.RegisterOptions(onChange)
 	Settings.RegisterInitializer(category, CreateSettingsListSectionHeaderInitializer("Buying"))
 	Dropdown("altClick", "Alt-Click", "Sets what Alt-Click does on an item.", {
 		{"dialog", "Open Buy Window"},
-		{"buy", "Buy a Full Stack"},
+		{"buy", "Buy Full Stack Directly"},
 		{"off", "Off"},
 	})
 
