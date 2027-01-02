@@ -9,7 +9,7 @@ It is inspired by [Gnomish Vendor Shrinker](https://github.com/TekNoLogic/Gnomis
 ## Buying items
 
 - **Click** to buy an item.
-- **Alt-click** to buy a full stack, or as many as a limited-stock vendor has left.
+- **Alt-click** opens the buy window with a full stack filled in, or as many as you can buy if that is fewer. In the settings you can have it buy right away, or turn it off.
 - **Shift-click** to choose how many to buy, in a box that shows the total price.
 - **Ctrl-click** previews an item as usual, and shift-click links it in chat while you are typing.
 

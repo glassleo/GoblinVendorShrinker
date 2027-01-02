@@ -15,7 +15,9 @@ GVS.defaults = {
 	knownLast = false, -- known and owned items go to the bottom of the list
 	ownedLook = "fadegray", -- what grayed out means: "gray", "fade" or "fadegray"
 
-	-- When the quantity box asks before buying
+	altClick = "dialog", -- "dialog" opens the quantity box on a full stack, "buy" buys it, "off" does nothing
+
+	-- When to ask before buying
 	confirm = true,
 	confirmStack = false,
 	confirmItems = true,

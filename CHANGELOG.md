@@ -14,5 +14,6 @@ First release. Goblin Vendor Shrinker shows a vendor's items as one compact, scr
 - Four money formats.
 - Cosmetics and heirlooms, known recipes and owned decor are muted, or can each be shown
   normally or hidden, and items you can't use are highlighted.
+- Alt-Click for a full stack, in the buy window or right away, as you choose.
 - Shift-click to buy any number, with Stack and Max buttons, the total price and a
   confirmation for large purchases.

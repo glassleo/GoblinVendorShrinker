@@ -501,8 +501,9 @@ local function CreateBox()
 	end)
 end
 
--- Opens the box to the right of the vendor window, level with `row`, for the vendor's item at `index`
-function GVS.OpenQuantityBox(row, index)
+-- Opens the box to the right of the vendor window, level with `row`, for the vendor's item at
+-- `index`. It starts on one purchase from the vendor, or on a full stack with `fullStack`.
+function GVS.OpenQuantityBox(row, index, fullStack)
 	local link = GetMerchantItemLink(index)
 	local price = link and ReadPrice(index)
 	if not price then return end
@@ -535,7 +536,7 @@ function GVS.OpenQuantityBox(row, index)
 		level - middle)
 	box:Show()
 	GVS.MarkBuying(index)
-	SetQuantity(price.stack)
+	SetQuantity(fullStack and box.maxStack or price.stack)
 	box.input:SetFocus()
 	box.input:HighlightText()
 end

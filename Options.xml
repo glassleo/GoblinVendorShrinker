@@ -5,7 +5,7 @@
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString parentKey="Clicks" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="true"
-					text="Click to buy, Alt-Click for a full stack, Shift-Click to choose how many.">
+					text="Click to buy, Shift-Click to choose how many.">
 					<Anchors>
 						<Anchor point="TOPLEFT" x="37" y="-4"/>
 						<Anchor point="RIGHT" relativeKey="$parent" x="-20" y="0"/>

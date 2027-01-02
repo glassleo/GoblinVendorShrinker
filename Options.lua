@@ -331,6 +331,13 @@ function GVS.RegisterOptions(onChange)
 			Register(key, label, Settings.VarType.Boolean), tooltip)
 	end
 
+	Settings.RegisterInitializer(category, CreateSettingsListSectionHeaderInitializer("Buying"))
+	Dropdown("altClick", "Alt-Click", "Sets what Alt-Click does on an item.", {
+		{"dialog", "Open Buy Window"},
+		{"buy", "Buy a Full Stack"},
+		{"off", "Off"},
+	})
+
 	Settings.RegisterInitializer(category,
 		CreateSettingsListSectionHeaderInitializer("Large Purchases"))
 	Settings.RegisterInitializer(category, Settings.CreateElementInitializer(

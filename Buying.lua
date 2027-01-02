@@ -97,7 +97,12 @@ function GVS.OnRowClick(row, button)
 	local index = row:GetID()
 	local barter = GetMerchantItemCostInfo(index) > 0
 
-	if IsAltKeyDown() and not barter then
+	-- The quantity box shows what is paid, so it opens for barter too
+	if IsAltKeyDown() and GVS.db.altClick == "off" then
+		return -- nothing, so that a stray Alt-Click costs nothing
+	elseif IsAltKeyDown() and GVS.db.altClick == "dialog" then
+		GVS.OpenQuantityBox(row, index, true)
+	elseif IsAltKeyDown() and not barter then
 		BuyFullStack(index)
 	elseif button == "RightButton" and IsShiftKeyDown() then
 		GVS.OpenQuantityBox(row, index)
