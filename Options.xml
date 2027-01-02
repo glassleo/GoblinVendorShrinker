@@ -1,14 +1,21 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!-- The words under the Large Purchases heading -->
 	<Frame name="GoblinVendorShrinkerPurchaseNoteTemplate" virtual="true">
-		<Size x="280" y="46"/>
+		<Size x="280" y="48"/>
 		<Layers>
 			<Layer level="ARTWORK">
-				<FontString inherits="GameFontHighlight" justifyH="LEFT" justifyV="TOP" wordwrap="true"
-					text="Click an item to buy it, Alt-Click for a full stack, or Shift-Click to choose how many, even items that don't stack. Below, choose when any of these asks you to confirm first.">
+				<FontString parentKey="Clicks" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="true"
+					text="Click to buy, Alt-Click for a full stack, Shift-Click to choose how many.">
 					<Anchors>
 						<Anchor point="TOPLEFT" x="37" y="-4"/>
-						<Anchor point="BOTTOMRIGHT" x="-20" y="0"/>
+						<Anchor point="RIGHT" relativeKey="$parent" x="-20" y="0"/>
+					</Anchors>
+				</FontString>
+				<FontString inherits="GameFontHighlight" justifyH="LEFT" wordwrap="true"
+					text="Choose which purchases to confirm:">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Clicks" relativePoint="BOTTOMLEFT" x="0" y="-10"/>
+						<Anchor point="RIGHT" relativeKey="$parent" x="-20" y="0"/>
 					</Anchors>
 				</FontString>
 			</Layer>
