@@ -1,11 +1,11 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!-- The words under the Large Purchases heading -->
 	<Frame name="GoblinVendorShrinkerPurchaseNoteTemplate" virtual="true">
-		<Size x="280" y="40"/>
+		<Size x="280" y="46"/>
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString inherits="GameFontHighlight" justifyH="LEFT" justifyV="TOP" wordwrap="true"
-					text="Shift-Click an item to choose how many to buy, even items that don't stack. Below, choose when to be asked to confirm a purchase.">
+					text="Click an item to buy it, Alt-Click for a full stack, or Shift-Click to choose how many, even items that don't stack. Below, choose when any of these asks you to confirm first.">
 					<Anchors>
 						<Anchor point="TOPLEFT" x="37" y="-4"/>
 						<Anchor point="BOTTOMRIGHT" x="-20" y="0"/>
